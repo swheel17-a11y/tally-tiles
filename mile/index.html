@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- viewport-fit=cover so the app can draw under the notch; zoom stays allowed for accessibility -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sub-8">
+<title>Sub-8 Mile Command</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root {
+    --bg-base: #0f172a;
+    --bg-card: #1e293b;
+    --bg-card-alt: #0b1120;
+    --bg-input: #0f172a;
+    --border-subtle: #334155;
+    --text-main: #f8fafc;
+    --text-muted: #a3b1c6;
+    --text-dim: #8b9ab0;           /* was #64748b: 3:1 on cards, too faint for small text */
+    --emerald: #10b981;
+    --emerald-bg: rgba(16, 185, 129, 0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --crimson: #ef4444;
+    --crimson-bg: rgba(239, 68, 68, 0.16);
+    --cyan: #06b6d4;
+    --cyan-bg: rgba(6, 182, 212, 0.14);
+    --purple: #a855f7;
+    --radius-lg: 14px;
+    --radius-md: 10px;
+    --radius-sm: 6px;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --nav-h: 62px;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    line-height: 1.45;
+    padding-bottom: calc(var(--nav-h) + var(--safe-b) + 24px);
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
+  }
+
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+  /* Header */
+  .command-header {
+    background: linear-gradient(180deg, #090d16 0%, #131c31 100%);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: calc(12px + var(--safe-t)) calc(16px + var(--safe-r)) 12px calc(16px + var(--safe-l));
+  }
+  .header-inner { max-width: 1040px; margin: 0 auto; }
+  .brand-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .brand-title { font-size: 1rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); animation: pulseAnim 2s infinite; }
+  @keyframes pulseAnim { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.85); } }
+  .target-pill { font-size: .75rem; font-weight: 700; letter-spacing: .05em; background: var(--cyan-bg); color: var(--cyan); border: 1px solid rgba(6,182,212,.35); padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .kpi-box { background: rgba(15,23,42,.85); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 7px 8px; min-width: 0; }
+  .kpi-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi-val { font-size: 1.05rem; font-weight: 800; margin-top: 1px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kpi-sub { font-size: .7rem; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .text-emerald { color: var(--emerald); } .text-cyan { color: var(--cyan); } .text-amber { color: var(--amber); } .text-crimson { color: var(--crimson); }
+
+  .overall-progress-wrap { display: flex; align-items: center; gap: 10px; }
+  .progress-track { flex: 1; height: 7px; background: #090d16; border-radius: 999px; overflow: hidden; border: 1px solid #263349; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); width: 0%; transition: width .35s ease; }
+  .progress-label { font-size: .75rem; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Container */
+  .container { max-width: 1040px; margin: 0 auto; padding: 14px calc(14px + var(--safe-r)) 0 calc(14px + var(--safe-l)); }
+
+  /* Bottom tab bar: thumb reach on a phone */
+  .nav-tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: rgba(11,17,32,.97);
+    border-top: 1px solid var(--border-subtle);
+    padding: 6px calc(8px + var(--safe-r)) calc(6px + var(--safe-b)) calc(8px + var(--safe-l));
+  }
+  .nav-btn {
+    background: transparent; border: 1px solid transparent; color: var(--text-muted);
+    font-size: .75rem; font-weight: 700; min-height: 50px; border-radius: var(--radius-md);
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-btn.active { color: var(--cyan); background: var(--cyan-bg); border-color: rgba(6,182,212,.35); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* Day navigator */
+  .day-selector-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 10px; margin-bottom: 14px; }
+  .day-nav-arrow { background: var(--bg-base); border: 1px solid var(--border-subtle); color: var(--text-main); width: 44px; height: 44px; border-radius: var(--radius-md); font-size: 1.2rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .day-nav-arrow:active { transform: scale(.95); border-color: var(--cyan); }
+  .day-nav-arrow:disabled { opacity: .35; }
+  .day-center-select { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .day-dropdown { background: var(--bg-base); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 16px; font-weight: 700; width: 100%; max-width: 310px; text-align: center; cursor: pointer; }
+  .phase-badge-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .badge { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .badge-week { background: rgba(148,163,184,.16); color: var(--text-muted); }
+  .badge-today { background: var(--emerald-bg); color: var(--emerald); }
+  .badge-threshold { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,.35); }
+  .badge-vo2 { background: var(--crimson-bg); color: #fca5a5; border: 1px solid rgba(239,68,68,.35); }
+  .badge-aerobic { background: var(--cyan-bg); color: var(--cyan); border: 1px solid rgba(6,182,212,.35); }
+  .badge-engine { background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(16,185,129,.35); }
+  .badge-crosstrain { background: rgba(168,85,247,.16); color: #d8b4fe; border: 1px solid rgba(168,85,247,.35); }
+  .badge-rest { background: rgba(100,116,139,.2); color: #cbd5e1; }
+  .badge-trial { background: rgba(250,204,21,.14); color: #fde047; border: 1px solid rgba(250,204,21,.4); }
+  .badge-raceday { background: linear-gradient(90deg, #10b981, #06b6d4); color: #041311; font-weight: 900; }
+
+  /* Cards */
+  .mission-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 14px; }
+  .card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 14px; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+  .card-title { font-size: .82rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+  .card-note { font-size: .78rem; color: var(--text-dim); }
+
+  .workout-hero { background: var(--bg-card-alt); border: 1px solid #29384e; border-left: 4px solid var(--cyan); border-radius: var(--radius-md); padding: 14px; margin-bottom: 14px; }
+  .workout-hero[data-type="threshold"] { border-left-color: var(--amber); }
+  .workout-hero[data-type="vo2"] { border-left-color: var(--crimson); }
+  .workout-hero[data-type="engine"] { border-left-color: var(--emerald); }
+  .workout-hero[data-type="crosstrain"] { border-left-color: var(--purple); }
+  .workout-hero[data-type="rest"] { border-left-color: #64748b; }
+  .workout-hero[data-type="trial"] { border-left-color: #facc15; }
+  .workout-hero[data-type="raceday"] { border-left-color: var(--emerald); }
+  .workout-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 8px; }
+  .workout-specs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .spec-chip { background: rgba(30,41,59,.9); border: 1px solid var(--border-subtle); padding: 4px 9px; border-radius: var(--radius-sm); font-size: .78rem; font-weight: 700; color: var(--cyan); }
+  .workout-steps { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .workout-steps li { font-size: .92rem; padding-left: 16px; position: relative; color: #e2e8f0; }
+  .workout-steps li::before { content: "▸"; position: absolute; left: 0; color: var(--emerald); font-weight: 800; }
+  .coach-cue { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--border-subtle); font-size: .84rem; color: var(--text-muted); }
+
+  /* Treadmill deck */
+  .treadmill-deck { background: #0b1120; border: 1px solid #2b3c54; border-radius: var(--radius-md); padding: 12px; }
+  .deck-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+  .deck-label { font-size: .76rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--cyan); }
+  .toggle-chip { background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-muted); font-size: .75rem; font-weight: 700; padding: 6px 10px; min-height: 36px; border-radius: 999px; cursor: pointer; }
+  .toggle-chip[aria-pressed="true"] { color: var(--cyan); border-color: var(--cyan); background: var(--cyan-bg); }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .preset-btn { background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-main); font-size: .78rem; font-weight: 700; padding: 8px 11px; min-height: 40px; border-radius: var(--radius-sm); cursor: pointer; }
+  .preset-btn.active-preset { border-color: var(--cyan); background: var(--cyan-bg); color: var(--cyan); }
+
+  .timer-display-box { display: grid; grid-template-columns: 1.25fr .75fr; gap: 10px; align-items: center; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 10px; }
+  .timer-phase-tag { font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }
+  .timer-phase-tag[data-kind="work"] { color: #fca5a5; }
+  .timer-phase-tag[data-kind="rest"], .timer-phase-tag[data-kind="cool"] { color: var(--cyan); }
+  .timer-phase-tag[data-kind="warm"], .timer-phase-tag[data-kind="easy"] { color: var(--emerald); }
+  .timer-clock { font-size: 2.6rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.05; letter-spacing: -.02em; }
+  .timer-speed { font-size: .95rem; font-weight: 800; color: var(--amber); font-variant-numeric: tabular-nums; }
+  .timer-round { font-size: .78rem; color: var(--text-muted); margin-top: 2px; }
+  .timer-bar { height: 4px; background: #1c2840; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .timer-bar > i { display: block; height: 100%; width: 0; background: var(--cyan); }
+  .cadence-box { text-align: center; border-left: 1px solid var(--border-subtle); padding-left: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .cadence-visual { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--bg-card); border: 2px solid var(--border-subtle); font-size: .78rem; font-weight: 800; transition: transform .06s ease, background .06s ease; }
+  .cadence-visual.beat { background: var(--emerald); border-color: #a7f3d0; color: #041311; transform: scale(1.16); }
+  .bpm-row { display: flex; align-items: center; gap: 4px; }
+  .bpm-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-subtle); background: var(--bg-card); font-weight: 800; cursor: pointer; }
+  .bpm-val { font-size: .82rem; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 34px; }
+  .timer-controls { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 7px; }
+  .ctrl-btn { border: 1px solid transparent; border-radius: var(--radius-sm); min-height: 48px; padding: 10px 8px; font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
+  .ctrl-btn:active { transform: scale(.97); }
+  .btn-start { background: var(--emerald); color: #041311; }
+  .btn-pause { background: var(--amber); color: #1c1102; }
+  .btn-reset { background: #334155; color: var(--text-main); }
+  .btn-metro { background: var(--bg-card); border-color: var(--cyan); color: var(--cyan); }
+  .btn-metro.on { background: var(--cyan); color: #04171c; }
+  .seg-list { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 3px; max-height: 180px; overflow-y: auto; font-size: .8rem; font-variant-numeric: tabular-nums; }
+  .seg-list li { display: flex; justify-content: space-between; padding: 4px 8px; border-radius: 4px; color: var(--text-muted); }
+  .seg-list li.now { background: var(--cyan-bg); color: var(--text-main); font-weight: 700; }
+  .seg-list li.past { opacity: .45; }
+
+  /* Checklist: real buttons so they work with screen readers & keyboards */
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-item { display: flex; align-items: flex-start; gap: 11px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px; cursor: pointer; user-select: none; text-align: left; width: 100%; }
+  .check-item[aria-checked="true"] { background: rgba(16,185,129,.09); border-color: rgba(16,185,129,.45); }
+  .check-box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--text-dim); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; font-weight: 900; font-size: .85rem; color: #041311; }
+  .check-item[aria-checked="true"] .check-box { background: var(--emerald); border-color: var(--emerald); }
+  .check-text-main { font-size: .9rem; font-weight: 700; display: block; }
+  .check-item[aria-checked="true"] .check-text-main { text-decoration: line-through; color: var(--text-muted); }
+  .check-text-sub { font-size: .78rem; color: var(--text-muted); margin-top: 2px; display: block; }
+
+  /* Forms — 16px font so iOS doesn't zoom on focus (the reason zoom was disabled before) */
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .input-group label, .lbl { display: block; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); margin-bottom: 5px; }
+  .input-field { width: 100%; background: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-main); border-radius: var(--radius-sm); padding: 10px 11px; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; min-height: 44px; }
+  .input-field:focus { outline: none; border-color: var(--cyan); }
+  textarea.input-field { min-height: 76px; resize: vertical; font-weight: 500; }
+  .readiness-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+  .ready-btn { background: var(--bg-base); border: 1px solid var(--border-subtle); color: var(--text-muted); border-radius: var(--radius-sm); min-height: 44px; padding: 8px 6px; font-size: .78rem; font-weight: 800; cursor: pointer; }
+  .ready-btn.active-green { background: var(--emerald-bg); border-color: var(--emerald); color: var(--emerald); }
+  .ready-btn.active-yellow { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); }
+  .ready-btn.active-red { background: var(--crimson-bg); border-color: var(--crimson); color: #fca5a5; }
+  .alert-banner { display: none; padding: 10px 12px; border-radius: var(--radius-sm); font-size: .82rem; font-weight: 600; margin-bottom: 10px; }
+  .alert-banner.show-yellow { display: block; background: var(--amber-bg); border: 1px solid var(--amber); color: #fde68a; }
+  .alert-banner.show-red { display: block; background: var(--crimson-bg); border: 1px solid var(--crimson); color: #fecaca; }
+  .alert-banner.show-info { display: block; background: var(--cyan-bg); border: 1px solid rgba(6,182,212,.5); color: #a5f3fc; }
+
+  /* Calendar */
+  .week-block { margin-bottom: 18px; }
+  .week-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-subtle); }
+  .week-header h3 { font-size: .88rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--cyan); }
+  .week-header span { font-size: .76rem; color: var(--text-dim); text-align: right; }
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .cal-cell { background: var(--bg-card); border: 1px solid var(--border-subtle); border-top: 3px solid var(--tc, var(--border-subtle)); border-radius: var(--radius-md); padding: 6px 5px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; min-height: 76px; min-width: 0; text-align: left; position: relative; }
+  @media (hover: hover) { .cal-cell:hover { border-color: var(--cyan); transform: translateY(-2px); } }
+  .cal-cell.is-selected { outline: 2px solid var(--cyan); outline-offset: 1px; }
+  .cal-cell.is-today .cal-top b { color: var(--emerald); }
+  .cal-cell.is-done { background: linear-gradient(180deg, rgba(16,185,129,.18) 0%, var(--bg-card) 100%); }
+  .cal-top { display: flex; justify-content: space-between; align-items: center; font-size: .72rem; font-weight: 800; color: var(--text-muted); }
+  .cal-title { font-size: .72rem; font-weight: 700; line-height: 1.2; margin: 4px 0; overflow-wrap: anywhere; }
+  .cal-foot { font-size: .68rem; color: var(--text-dim); }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+
+  /* Charts & tables */
+  .chart-wrap { width: 100%; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 8px; position: relative; margin-bottom: 12px; }
+  .chart-wrap svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  .chart-empty { font-size: .82rem; color: var(--text-dim); padding: 18px 6px; text-align: center; }
+  .chart-tip { position: absolute; pointer-events: none; background: #0b1120; border: 1px solid var(--border-subtle); border-radius: 6px; padding: 4px 8px; font-size: .76rem; font-weight: 700; white-space: nowrap; display: none; transform: translate(-50%, -120%); }
+  .table-scroll { overflow-x: auto; max-height: 360px; overflow-y: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+  .pace-table { width: 100%; border-collapse: collapse; font-size: .84rem; font-variant-numeric: tabular-nums; }
+  .pace-table th { position: sticky; top: 0; text-align: left; padding: 8px 10px; background: var(--bg-base); color: var(--text-muted); font-size: .72rem; text-transform: uppercase; border-bottom: 1px solid var(--border-subtle); }
+  .pace-table td { padding: 8px 10px; border-bottom: 1px solid rgba(51,65,85,.5); }
+  .pace-table tr.highlight-goal { background: rgba(16,185,129,.15); color: var(--emerald); font-weight: 800; }
+  .conv-out { font-size: .9rem; font-weight: 700; margin-top: 8px; color: var(--text-muted); }
+  .conv-out b { color: var(--text-main); }
+
+  /* Playbook */
+  .playbook-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .playbook-grid .card { margin-bottom: 0; }
+  .pb-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: .88rem; }
+  .pb-list li { background: var(--bg-base); padding: 9px 11px; border-radius: var(--radius-sm); border-left: 3px solid var(--emerald); }
+  .pb-list strong { color: var(--cyan); }
+
+  /* Backup */
+  .backup-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding: 12px 14px; background: var(--bg-card-alt); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); font-size: .8rem; color: var(--text-muted); }
+  .backup-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sm-btn { background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-main); padding: 8px 12px; min-height: 40px; border-radius: var(--radius-sm); font-size: .8rem; font-weight: 700; cursor: pointer; }
+  .sm-btn.danger { border-color: rgba(239,68,68,.5); color: #fca5a5; }
+  @media (hover: hover) { .sm-btn:hover { border-color: var(--cyan); } }
+
+  .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + var(--safe-b) + 14px); background: #064e3b; color: #ecfdf5; border: 1px solid var(--emerald); padding: 10px 16px; border-radius: var(--radius-md); font-size: .85rem; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.5); opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity .22s ease, transform .22s ease; z-index: 99; max-width: calc(100vw - 32px); }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Responsive */
+  @media (max-width: 820px) {
+    .mission-grid, .playbook-grid { grid-template-columns: 1fr; }
+    .playbook-grid { gap: 0; }
+    .playbook-grid .card { margin-bottom: 14px; }
+  }
+  @media (max-width: 420px) {
+    .brand-title { font-size: .9rem; }
+    .kpi-val { font-size: .95rem; }
+    .calendar-grid { gap: 3px; }
+    .cal-cell { padding: 5px 3px; min-height: 70px; border-radius: 8px; }
+    .cal-title { font-size: .66rem; }
+    .cal-foot { display: none; }
+    .timer-clock { font-size: 2.3rem; }
+  }
+  @media (min-width: 821px) {
+    /* on tablets/desktop put the tabs back on top */
+    body { padding-bottom: 48px; }
+    .nav-tabs { position: static; max-width: 1040px; margin: 14px auto 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 5px; }
+    .nav-btn { flex-direction: row; gap: 8px; }
+    .toast { bottom: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="command-header">
+  <div class="header-inner">
+    <div class="brand-row">
+      <div class="brand-title"><span class="pulse-dot" aria-hidden="true"></span>Sub-8 Mile Command</div>
+      <div class="target-pill">GOAL &lt; 8:00 · 7.5 MPH</div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-box"><div class="kpi-label">Day</div><div class="kpi-val" id="kpiDay">1/35</div><div class="kpi-sub" id="kpiWeek">Week 1</div></div>
+      <div class="kpi-box"><div class="kpi-label">Race in</div><div class="kpi-val text-cyan" id="kpiRace">34d</div><div class="kpi-sub" id="kpiRaceDate">—</div></div>
+      <div class="kpi-box"><div class="kpi-label">Done</div><div class="kpi-val text-emerald" id="kpiDone">0</div><div class="kpi-sub" id="kpiStreak">streak 0</div></div>
+      <div class="kpi-box"><div class="kpi-label">Best mile</div><div class="kpi-val" id="kpiBest">—</div><div class="kpi-sub" id="kpiGap">no trial yet</div></div>
+    </div>
+    <div class="overall-progress-wrap">
+      <div class="progress-track" role="progressbar" aria-label="Sessions completed" aria-valuemin="0" aria-valuemax="35" id="progTrack"><div class="progress-fill" id="progFill"></div></div>
+      <div class="progress-label" id="progLabel">0%</div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-tabs" role="tablist" aria-label="Sections">
+  <button class="nav-btn active" role="tab" data-tab="today" aria-selected="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Today</button>
+  <button class="nav-btn" role="tab" data-tab="plan" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</button>
+  <button class="nav-btn" role="tab" data-tab="stats" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>Stats</button>
+  <button class="nav-btn" role="tab" data-tab="playbook" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11"/></svg>Playbook</button>
+</nav>
+
+<main class="container">
+
+  <!-- TODAY -->
+  <section class="tab-panel active" id="tab-today" role="tabpanel">
+    <div class="day-selector-bar">
+      <button class="day-nav-arrow" id="prevDay" aria-label="Previous day">‹</button>
+      <div class="day-center-select">
+        <label for="daySelect" class="sr-only">Choose day</label>
+        <select class="day-dropdown" id="daySelect"></select>
+        <div class="phase-badge-row" id="badgeRow"></div>
+      </div>
+      <button class="day-nav-arrow" id="nextDay" aria-label="Next day">›</button>
+    </div>
+
+    <div class="mission-grid">
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Mission</div><div class="card-note" id="dayDate"></div></div>
+          <div class="workout-hero" id="workoutHero">
+            <div class="workout-title" id="wTitle"></div>
+            <div class="workout-specs" id="wSpecs"></div>
+            <ul class="workout-steps" id="wSteps"></ul>
+            <div class="coach-cue" id="wCue"></div>
+          </div>
+
+          <div class="treadmill-deck" id="deck">
+            <div class="deck-top">
+              <div class="deck-label">Treadmill timer</div>
+              <button class="toggle-chip" id="voiceToggle" aria-pressed="true">🔊 Voice cues</button>
+            </div>
+            <div class="preset-row" id="presetRow"></div>
+            <div class="timer-display-box">
+              <div>
+                <div class="timer-phase-tag" id="tPhase">Ready</div>
+                <div class="timer-clock" id="tClock" aria-live="off">0:00</div>
+                <div class="timer-speed" id="tSpeed"></div>
+                <div class="timer-round" id="tRound"></div>
+                <div class="timer-bar"><i id="tBar"></i></div>
+              </div>
+              <div class="cadence-box">
+                <div class="cadence-visual" id="beatDot">♪</div>
+                <div class="bpm-row">
+                  <button class="bpm-btn" id="bpmDown" aria-label="Lower cadence">−</button>
+                  <span class="bpm-val" id="bpmVal">170</span>
+                  <button class="bpm-btn" id="bpmUp" aria-label="Raise cadence">+</button>
+                </div>
+                <div class="kpi-sub">steps/min</div>
+              </div>
+            </div>
+            <div class="timer-controls">
+              <button class="ctrl-btn btn-start" id="tStart">Start</button>
+              <button class="ctrl-btn btn-reset" id="tReset">Reset</button>
+              <button class="ctrl-btn btn-metro" id="tMetro" aria-pressed="false">Metronome</button>
+            </div>
+            <ul class="seg-list" id="segList"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Daily non-negotiables</div><div class="card-note" id="checkCount"></div></div>
+          <div class="checklist" id="checklist"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Readiness & biometrics</div></div>
+          <div class="lbl" id="readyLbl">How do you feel?</div>
+          <div class="readiness-grid" role="group" aria-labelledby="readyLbl">
+            <button class="ready-btn" data-ready="green">GREEN · go</button>
+            <button class="ready-btn" data-ready="yellow">YELLOW · meh</button>
+            <button class="ready-btn" data-ready="red">RED · cooked</button>
+          </div>
+          <div class="alert-banner" id="readyAlert"></div>
+          <div class="form-row-2">
+            <div class="input-group"><label for="inRhr">Resting HR</label><input class="input-field" id="inRhr" type="number" inputmode="numeric" min="30" max="120" placeholder="bpm"></div>
+            <div class="input-group"><label for="inSleep">Sleep (hrs)</label><input class="input-field" id="inSleep" type="number" inputmode="decimal" step="0.25" min="0" max="14" placeholder="7.5"></div>
+          </div>
+          <div class="form-row-2">
+            <div class="input-group"><label for="inRpe">Session RPE (1–10)</label><input class="input-field" id="inRpe" type="number" inputmode="numeric" min="1" max="10" placeholder="—"></div>
+            <div class="input-group"><label for="inWeight">Weight</label><input class="input-field" id="inWeight" type="number" inputmode="decimal" step="0.1" placeholder="optional"></div>
+          </div>
+          <div class="input-group" id="ttGroup" style="margin-bottom:12px">
+            <label for="inTT">Mile time (m:ss)</label>
+            <input class="input-field" id="inTT" type="text" inputmode="numeric" placeholder="e.g. 8:24" autocomplete="off">
+          </div>
+          <div class="input-group"><label for="inNotes">Notes</label><textarea class="input-field" id="inNotes" placeholder="Legs, splits, how it felt…"></textarea></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="tab-panel" id="tab-plan" role="tabpanel">
+    <div class="legend-row" id="legendRow"></div>
+    <div id="calendar"></div>
+  </section>
+
+  <!-- STATS -->
+  <section class="tab-panel" id="tab-stats" role="tabpanel">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Mile time trials</div><div class="card-note">target 8:00</div></div>
+      <div id="trialList"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Resting heart rate</div><div class="card-note">bpm by plan day</div></div>
+      <div class="chart-wrap" id="chartRhr"></div>
+      <div class="card-header"><div class="card-title">Sleep</div><div class="card-note">hours by plan day</div></div>
+      <div class="chart-wrap" id="chartSleep"></div>
+      <div class="card-note">Resting HR 5+ bpm above your baseline, or under 6.5 hrs sleep, is a yellow flag.</div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Pace converter</div></div>
+      <div class="form-row-2">
+        <div class="input-group"><label for="convPace">Pace (min/mile)</label><input class="input-field" id="convPace" type="text" inputmode="numeric" placeholder="7:50"></div>
+        <div class="input-group"><label for="convMph">Treadmill (mph)</label><input class="input-field" id="convMph" type="number" inputmode="decimal" step="0.1" placeholder="7.7"></div>
+      </div>
+      <div class="conv-out" id="convOut"></div>
+      <div class="table-scroll" style="margin-top:12px">
+        <table class="pace-table">
+          <thead><tr><th>MPH</th><th>Min/mi</th><th>km/h</th><th>400m</th><th>1 mile</th></tr></thead>
+          <tbody id="paceBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYBOOK -->
+  <section class="tab-panel" id="tab-playbook" role="tabpanel">
+    <div class="playbook-grid">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Pace zones (treadmill, 1% incline)</div></div>
+        <ul class="pb-list">
+          <li><strong>Easy 5.6–6.0 mph</strong> (10:00–10:45/mi). Conversational. Most of your miles.</li>
+          <li><strong>Threshold 6.8–7.0 mph</strong> (8:35–8:50/mi). "Comfortably hard" — you can say short sentences.</li>
+          <li><strong>Interval 7.7–7.8 mph</strong> (7:42–7:48/mi). Slightly faster than goal. Hard but controlled.</li>
+          <li><strong>Goal 7.6 mph</strong> (7:54/mi). Six seconds of buffer under 8:00.</li>
+          <li><strong>Strides / reps 8.0–8.5 mph</strong> (7:04–7:30/mi). Fast and relaxed, never a sprint.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Race-day plan</div></div>
+        <ul class="pb-list">
+          <li><strong>Warm-up:</strong> 12 min easy, drills, 4 × 15 s strides, 3 min walk.</li>
+          <li><strong>Lap 1 (400 m) 1:58</strong> — it will feel too easy. That's correct.</li>
+          <li><strong>Lap 2 1:59</strong> — settle, relax shoulders, keep cadence up.</li>
+          <li><strong>Lap 3 2:00</strong> — the hard lap. Count steps, don't fade.</li>
+          <li><strong>Lap 4 1:55 or faster</strong> — everything left. Finish through the line.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Readiness rules</div></div>
+        <ul class="pb-list">
+          <li><strong>Green:</strong> run the session as written.</li>
+          <li><strong>Yellow:</strong> drop one rep or 20% of the time. Easy stays easy.</li>
+          <li><strong>Red:</strong> skip the hard work. 20 min walk or rest; push the session one day.</li>
+          <li><strong>Pain that changes your stride</strong> = stop. Sore is fine, sharp is not.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Fuel & recovery</div></div>
+        <ul class="pb-list">
+          <li><strong>Sleep 7.5+ hrs.</strong> The single biggest lever you have.</li>
+          <li><strong>Protein</strong> ~0.7 g per lb bodyweight, spread over meals.</li>
+          <li><strong>Hard days:</strong> carbs 2–3 hrs before; nothing heavy in the last hour.</li>
+          <li><strong>Mobility 10 min daily:</strong> calves, hip flexors, ankles, glutes.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Settings</div></div>
+        <div class="form-row-2">
+          <div class="input-group"><label for="startDate">Plan start date</label><input class="input-field" id="startDate" type="date"></div>
+          <div class="input-group"><label for="baseBpm">Default cadence</label><input class="input-field" id="baseBpm" type="number" inputmode="numeric" min="140" max="200"></div>
+        </div>
+        <div class="card-note">Day 35 (race day) is <b id="raceDateTxt"></b>. Change the start date to move the whole plan.</div>
+      </div>
+    </div>
+
+    <div class="backup-bar">
+      <span>Saved on this phone only. Back up now and then.</span>
+      <div class="backup-btns">
+        <button class="sm-btn" id="btnExport">Export</button>
+        <button class="sm-btn" id="btnImport">Import</button>
+        <button class="sm-btn danger" id="btnReset">Reset all</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- Plan data ---------- */
+const M400 = 0.2486, M200 = 0.1243, M600 = 0.3728, M800 = 0.4971;
+const SPD = { walk: 3.5, jog: 5.0, easy: 5.8, tempo: 6.9, int: 7.7, goal: 7.6, rep: 8.0, stride: 8.5 };
+const secsFor = (miles, mph) => Math.round(miles / mph * 3600);
+
+const seg = (label, secs, kind, mph) => ({ label, secs, kind, mph });
+const warm = (min = 10) => seg('Warm-up', min * 60, 'warm', SPD.easy);
+const cool = (min = 8) => seg('Cool-down', min * 60, 'cool', SPD.easy - 0.3);
+const easy = (min, mph = SPD.easy, label = 'Easy') => seg(label, min * 60, 'easy', mph);
+function reps(n, work, rest) {
+  const out = [];
+  for (let i = 1; i <= n; i++) {
+    out.push(seg(`${work.label} ${i}/${n}`, work.secs, 'work', work.mph));
+    if (i < n && rest) out.push(seg(rest.label, rest.secs, 'rest', rest.mph));
+  }
+  return out;
+}
+const strides = (n) => reps(n, { label: 'Stride', secs: 20, mph: SPD.stride }, { label: 'Walk', secs: 60, mph: SPD.walk });
+
+const TYPES = {
+  trial:      { name: 'Time trial', color: '#facc15' },
+  threshold:  { name: 'Threshold',  color: '#f59e0b' },
+  vo2:        { name: 'VO2 max',    color: '#ef4444' },
+  aerobic:    { name: 'Aerobic',    color: '#06b6d4' },
+  engine:     { name: 'Engine',     color: '#10b981' },
+  crosstrain: { name: 'Cross-train',color: '#a855f7' },
+  rest:       { name: 'Rest',       color: '#64748b' },
+  raceday:    { name: 'Race day',   color: '#34d399' },
+};
+const WEEKS = [
+  { name: 'Week 1 · Baseline', focus: 'Find your number, build habits' },
+  { name: 'Week 2 · Build', focus: 'First real speed' },
+  { name: 'Week 3 · Checkpoint', focus: 'Mid-plan trial, longer reps' },
+  { name: 'Week 4 · Sharpen', focus: 'Peak week' },
+  { name: 'Week 5 · Taper', focus: 'Less volume, stay sharp, race' },
+];
+
+const ttTimer = () => [warm(12), ...strides(3), seg('Walk & reset', 180, 'rest', SPD.walk), seg('MILE — all out', 480, 'work', SPD.goal), cool(10)];
+
+const PLAN = [
+  // Week 1
+  { type: 'trial', short: 'Mile TT', title: 'Baseline 1-mile time trial', dur: '40 min',
+    specs: ['1 mile all-out', 'Treadmill 1% or track'],
+    steps: ['12 min easy warm-up', '3 × 20 s strides, walk 60 s between', '3 min walk', 'Run 1 mile as fast as you can hold evenly — log your time below', '10 min easy cool-down'],
+    cue: 'Even effort beats a hot start. This number sets your starting point, not your ceiling.', timer: ttTimer() },
+  { type: 'aerobic', short: 'Easy 25', title: 'Easy aerobic run', dur: '25 min',
+    specs: ['5.6–6.0 mph', 'Conversational'], steps: ['25 min easy, nose-breathing pace', '5 min mobility after'],
+    cue: 'If you can\'t talk, slow down. Easy days make hard days work.', timer: [easy(25)] },
+  { type: 'threshold', short: '3×6′ T', title: 'Threshold intro: 3 × 6 min', dur: '42 min',
+    specs: ['6.9 mph work', '2 min easy jog'],
+    steps: ['10 min warm-up', '3 × 6 min @ 6.9 mph with 2 min jog @ 5.0', '8 min cool-down'],
+    cue: 'Comfortably hard. Last rep should feel like the first.',
+    timer: [warm(), ...reps(3, { label: 'Tempo', secs: 360, mph: SPD.tempo }, { label: 'Jog', secs: 120, mph: SPD.jog }), cool()] },
+  { type: 'crosstrain', short: 'XT 30', title: 'Cross-train 30 min', dur: '30 min',
+    specs: ['Bike / row / elliptical', 'Zone 2'], steps: ['30 min steady, low impact', '10 min core: plank, dead bug, side plank'],
+    cue: 'Aerobic work without the pounding.', timer: [easy(30, null, 'Cross-train')] },
+  { type: 'aerobic', short: 'Easy+S', title: 'Easy run + strides', dur: '30 min',
+    specs: ['5.8 mph', '4 × 20 s strides'], steps: ['25 min easy', '4 × 20 s strides @ 8.5 mph, 60 s walk between'],
+    cue: 'Strides teach fast running with relaxed shoulders and quick feet.', timer: [easy(25), ...strides(4)] },
+  { type: 'engine', short: 'Long 40', title: 'Engine builder: long easy run', dur: '40 min',
+    specs: ['5.6–5.8 mph', 'Steady'], steps: ['40 min easy', 'Last 5 min can drift to 6.2 mph if you feel good'],
+    cue: 'The long run builds the engine that holds pace on lap 3.', timer: [easy(35), easy(5, 6.2, 'Steady')] },
+  { type: 'rest', short: 'Rest', title: 'Rest day', dur: '—', specs: ['Walk 20 min', 'Mobility'], steps: ['Easy 20 min walk', '10 min mobility: calves, hips, ankles'], cue: 'Fitness is built while you recover.', timer: [] },
+
+  // Week 2
+  { type: 'vo2', short: '6×400', title: 'VO2: 6 × 400 m', dur: '40 min',
+    specs: ['7.7 mph (1:56)', '90 s jog'], steps: ['10 min warm-up + 2 strides', '6 × 400 m @ 7.7 mph, 90 s jog @ 5.0', '8 min cool-down'],
+    cue: 'Each 400 is a quarter of your race at slightly faster than goal pace.',
+    timer: [warm(), ...reps(6, { label: '400 m', secs: secsFor(M400, SPD.int), mph: SPD.int }, { label: 'Jog', secs: 90, mph: SPD.jog }), cool()] },
+  { type: 'aerobic', short: 'Easy 30', title: 'Easy aerobic run', dur: '30 min', specs: ['5.8 mph'], steps: ['30 min easy', '5 min mobility'], cue: 'Shake out yesterday.', timer: [easy(30)] },
+  { type: 'threshold', short: '2×10′ T', title: 'Threshold: 2 × 10 min', dur: '43 min',
+    specs: ['6.9 mph', '3 min jog'], steps: ['10 min warm-up', '2 × 10 min @ 6.9 mph, 3 min jog', '8 min cool-down'],
+    cue: 'Longer blocks — stay smooth, breathe rhythmically.',
+    timer: [warm(), ...reps(2, { label: 'Tempo', secs: 600, mph: SPD.tempo }, { label: 'Jog', secs: 180, mph: SPD.jog }), cool()] },
+  { type: 'crosstrain', short: 'XT 30', title: 'Cross-train + strength', dur: '45 min',
+    specs: ['30 min low impact', '15 min strength'], steps: ['30 min bike/row', 'Strength: 3 × 10 split squats, 3 × 15 calf raises, 3 × 8 single-leg RDL'],
+    cue: 'Strong calves and glutes = better push-off.', timer: [easy(30, null, 'Cross-train')] },
+  { type: 'aerobic', short: 'Easy+S', title: 'Easy run + 6 strides', dur: '32 min', specs: ['5.8 mph', '6 × 20 s'], steps: ['25 min easy', '6 × 20 s strides @ 8.5 mph'], cue: 'Quick, light feet.', timer: [easy(25), ...strides(6)] },
+  { type: 'engine', short: 'Long 45', title: 'Engine builder: long easy run', dur: '45 min', specs: ['5.6–5.8 mph'], steps: ['45 min easy'], cue: 'Patience. Keep it conversational.', timer: [easy(45)] },
+  { type: 'rest', short: 'Rest', title: 'Rest day', dur: '—', specs: ['Walk', 'Mobility'], steps: ['Easy walk', '10 min mobility'], cue: 'Sleep in if you can.', timer: [] },
+
+  // Week 3
+  { type: 'trial', short: 'Mile TT', title: 'Checkpoint 1-mile time trial', dur: '40 min',
+    specs: ['1 mile all-out', 'Compare to Day 1'],
+    steps: ['12 min easy warm-up', '3 × 20 s strides', '3 min walk', 'Run 1 mile — aim for even 400 splits', '10 min cool-down'],
+    cue: 'Most people find 10–20 s here. Log it and look at the gap to 8:00.', timer: ttTimer() },
+  { type: 'aerobic', short: 'Easy 30', title: 'Easy aerobic run', dur: '30 min', specs: ['5.8 mph'], steps: ['30 min easy'], cue: 'Recovery run. Slower is fine.', timer: [easy(30)] },
+  { type: 'vo2', short: '5×600', title: 'VO2: 5 × 600 m', dur: '45 min',
+    specs: ['7.7 mph (2:54)', '2 min jog'], steps: ['10 min warm-up + 2 strides', '5 × 600 m @ 7.7 mph, 2 min jog', '8 min cool-down'],
+    cue: 'The middle 200 of each rep is where the race is won. Stay tall.',
+    timer: [warm(), ...reps(5, { label: '600 m', secs: secsFor(M600, SPD.int), mph: SPD.int }, { label: 'Jog', secs: 120, mph: SPD.jog }), cool()] },
+  { type: 'crosstrain', short: 'XT 35', title: 'Cross-train 35 min', dur: '35 min', specs: ['Low impact', 'Zone 2'], steps: ['35 min steady', '10 min core'], cue: 'Keep it truly easy.', timer: [easy(35, null, 'Cross-train')] },
+  { type: 'threshold', short: '20′ T', title: 'Threshold: 20 min continuous', dur: '38 min',
+    specs: ['6.9 mph', 'Continuous'], steps: ['10 min warm-up', '20 min @ 6.9 mph', '8 min cool-down'],
+    cue: 'Lock in. Settle your breathing in the first 3 minutes.', timer: [warm(), seg('Tempo', 1200, 'work', SPD.tempo), cool()] },
+  { type: 'engine', short: 'Long 50', title: 'Engine builder: long easy run', dur: '50 min', specs: ['5.6–5.8 mph'], steps: ['50 min easy', 'Last 5 min @ 6.2 mph'], cue: 'Longest run of the plan.', timer: [easy(45), easy(5, 6.2, 'Steady')] },
+  { type: 'rest', short: 'Rest', title: 'Rest day', dur: '—', specs: ['Walk', 'Mobility'], steps: ['Easy walk', '10 min mobility'], cue: 'Big week ahead.', timer: [] },
+
+  // Week 4
+  { type: 'vo2', short: '4×800', title: 'VO2: 4 × 800 m', dur: '48 min',
+    specs: ['7.7 mph (3:52)', '2:30 jog'], steps: ['10 min warm-up + 2 strides', '4 × 800 m @ 7.7 mph, 2:30 jog', '8 min cool-down'],
+    cue: 'Two of these back-to-back is your race. You\'re doing four.',
+    timer: [warm(), ...reps(4, { label: '800 m', secs: secsFor(M800, SPD.int), mph: SPD.int }, { label: 'Jog', secs: 150, mph: SPD.jog }), cool()] },
+  { type: 'aerobic', short: 'Easy 30', title: 'Easy aerobic run', dur: '30 min', specs: ['5.8 mph'], steps: ['30 min easy'], cue: 'Easy means easy.', timer: [easy(30)] },
+  { type: 'threshold', short: '3×8′ T', title: 'Threshold: 3 × 8 min', dur: '46 min',
+    specs: ['7.0 mph', '2 min jog'], steps: ['10 min warm-up', '3 × 8 min @ 7.0 mph, 2 min jog', '8 min cool-down'],
+    cue: 'A touch quicker than week 1 — notice how much easier it feels.',
+    timer: [warm(), ...reps(3, { label: 'Tempo', secs: 480, mph: 7.0 }, { label: 'Jog', secs: 120, mph: SPD.jog }), cool()] },
+  { type: 'crosstrain', short: 'XT 30', title: 'Cross-train + strength', dur: '40 min', specs: ['Low impact', 'Strength'], steps: ['30 min bike/row', 'Strength circuit × 2'], cue: 'Last strength session — keep it light.', timer: [easy(30, null, 'Cross-train')] },
+  { type: 'vo2', short: '8×200', title: 'Speed: 8 × 200 m', dur: '38 min',
+    specs: ['8.0 mph (0:56)', '200 m jog'], steps: ['10 min warm-up + 2 strides', '8 × 200 m @ 8.0 mph, 90 s jog', '8 min cool-down'],
+    cue: 'Faster than race pace so 7.6 mph feels roomy on race day.',
+    timer: [warm(), ...reps(8, { label: '200 m', secs: secsFor(M200, SPD.rep), mph: SPD.rep }, { label: 'Jog', secs: 90, mph: SPD.jog }), cool()] },
+  { type: 'engine', short: 'Long 45', title: 'Engine builder: long easy run', dur: '45 min', specs: ['5.6–5.8 mph'], steps: ['45 min easy'], cue: 'Last long run. Enjoy it.', timer: [easy(45)] },
+  { type: 'rest', short: 'Rest', title: 'Rest day', dur: '—', specs: ['Walk', 'Mobility'], steps: ['Easy walk', '10 min mobility'], cue: 'Taper starts tomorrow.', timer: [] },
+
+  // Week 5
+  { type: 'vo2', short: '3×800', title: 'VO2 taper: 3 × 800 m', dur: '42 min',
+    specs: ['7.7 mph', '3 min jog'], steps: ['10 min warm-up', '3 × 800 m @ 7.7 mph, 3 min jog', '8 min cool-down'],
+    cue: 'Less work, same speed. Should feel sharp, not hard.',
+    timer: [warm(), ...reps(3, { label: '800 m', secs: secsFor(M800, SPD.int), mph: SPD.int }, { label: 'Jog', secs: 180, mph: SPD.jog }), cool()] },
+  { type: 'aerobic', short: 'Easy 25', title: 'Easy aerobic run', dur: '25 min', specs: ['5.8 mph'], steps: ['25 min easy'], cue: 'Stay loose.', timer: [easy(25)] },
+  { type: 'vo2', short: '2×½ mi', title: 'Race rehearsal: 2 × ½ mile', dur: '38 min',
+    specs: ['7.6 mph goal pace', '4 min jog'], steps: ['10 min warm-up + 3 strides', '2 × ½ mile @ 7.6 mph (3:57), 4 min jog', '8 min cool-down'],
+    cue: 'Memorise exactly how goal pace feels. That\'s your race-day autopilot.',
+    timer: [warm(), ...strides(3), ...reps(2, { label: '½ mile', secs: secsFor(0.5, SPD.goal), mph: SPD.goal }, { label: 'Jog', secs: 240, mph: SPD.jog }), cool()] },
+  { type: 'crosstrain', short: 'XT 20', title: 'Easy cross-train 20 min', dur: '20 min', specs: ['Very easy'], steps: ['20 min very easy spin', 'Mobility'], cue: 'Just moving the legs.', timer: [easy(20, null, 'Cross-train')] },
+  { type: 'aerobic', short: 'Easy+S', title: 'Easy 20 + 4 strides', dur: '25 min', specs: ['5.8 mph', '4 × 20 s'], steps: ['20 min easy', '4 × 20 s strides'], cue: 'Feel fast, do little.', timer: [easy(20), ...strides(4)] },
+  { type: 'rest', short: 'Shake', title: 'Rest or 10 min shakeout', dur: '10 min', specs: ['Optional', '3 strides'], steps: ['Rest, or 10 min very easy + 3 short strides', 'Lay out kit, plan warm-up timing, early night'], cue: 'Nothing new tomorrow — same shoes, same breakfast.', timer: [easy(10, 5.5, 'Shakeout'), ...strides(3)] },
+  { type: 'raceday', short: 'RACE', title: 'RACE DAY: Sub-8 mile', dur: '40 min',
+    specs: ['7.6 mph / 1:58 laps', 'Goal < 8:00'], steps: ['12 min easy warm-up + drills', '4 × 15 s strides, 3 min walk', 'Mile: 1:58 · 1:59 · 2:00 · kick', 'Log your time below', 'Cool down 10 min, then celebrate'],
+    cue: 'You\'ve run every piece of this already. Trust lap 1, fight lap 3, empty lap 4.', timer: ttTimer() },
+];
+
+const CHECKS = [
+  { id: 'workout', main: 'Complete today\'s session', sub: d => d.type === 'rest' ? 'Walk + mobility counts today' : d.title },
+  { id: 'sleep', main: 'Sleep 7.5+ hours', sub: () => 'Lights out on time, phone out of the bedroom' },
+  { id: 'fuel', main: 'Hydrate + protein each meal', sub: () => '~3 L water; protein at breakfast, lunch, dinner' },
+  { id: 'mobility', main: '10 min mobility', sub: () => 'Calves, ankles, hip flexors, glutes' },
+];
+
+/* ---------- Storage (guarded: private mode / blocked storage must not break the app) ---------- */
+const KEY = 'sub8-mile-v1';
+const todayISO = () => fmtISO(new Date());
+function fmtISO(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function parseISO(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function defaults() { return { version: 1, start: todayISO(), bpm: 170, voice: true, days: {} }; }
+let S = defaults();
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(defaults(), JSON.parse(raw)); } catch (e) {}
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(S.start)) S.start = todayISO();
+  if (typeof S.days !== 'object' || !S.days) S.days = {};
+}
+let saveT;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save — storage full or blocked'); } }, 150); }
+const dayData = n => (S.days[n] ||= { checks: {} });
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mmss = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const paceFromMph = mph => mmss(3600 / mph);
+function parseMMSS(str) {
+  if (!str) return null; str = String(str).trim();
+  let m = str.match(/^(\d{1,2})[:.'](\d{1,2})$/);
+  if (m) { const s = +m[2]; return s < 60 ? +m[1] * 60 + s : null; }
+  m = str.match(/^(\d{3,4})$/); // "824" -> 8:24
+  if (m) { const v = m[1]; const s = +v.slice(-2); return s < 60 ? +v.slice(0, -2) * 60 + s : null; }
+  return null;
+}
+const DAY_MS = 86400000;
+const dateOf = n => { const d = parseISO(S.start); d.setDate(d.getDate() + n - 1); return d; };
+const fmtDate = d => d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+function currentDay() {
+  const diff = Math.round((parseISO(todayISO()) - parseISO(S.start)) / DAY_MS) + 1;
+  return Math.min(35, Math.max(1, diff));
+}
+function isPlanActive() { const diff = Math.round((parseISO(todayISO()) - parseISO(S.start)) / DAY_MS) + 1; return diff >= 1 && diff <= 35; }
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+
+let sel = 1;
+
+/* ---------- Header KPIs ---------- */
+function trials() {
+  const out = [];
+  for (let n = 1; n <= 35; n++) { const t = S.days[n]?.tt; if (t) out.push({ n, t }); }
+  return out;
+}
+function renderKPIs() {
+  const cur = currentDay();
+  $('kpiDay').textContent = `${cur}/35`;
+  $('kpiWeek').textContent = isPlanActive() ? WEEKS[Math.floor((cur - 1) / 7)].name.split(' · ')[0] : (parseISO(todayISO()) < parseISO(S.start) ? 'not started' : 'plan finished');
+  const race = dateOf(35);
+  const daysLeft = Math.round((race - parseISO(todayISO())) / DAY_MS);
+  $('kpiRace').textContent = daysLeft > 0 ? `${daysLeft}d` : daysLeft === 0 ? 'TODAY' : 'done';
+  $('kpiRaceDate').textContent = race.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  let done = 0; for (let n = 1; n <= 35; n++) if (S.days[n]?.checks?.workout) done++;
+  $('kpiDone').textContent = done;
+  // streak = consecutive completed days ending today (or yesterday, if today isn't done yet)
+  let streak = 0, n = cur;
+  if (!S.days[n]?.checks?.workout) n--;
+  while (n >= 1 && S.days[n]?.checks?.workout) { streak++; n--; }
+  $('kpiStreak').textContent = `streak ${streak}`;
+  const tr = trials();
+  const best = tr.length ? Math.min(...tr.map(x => x.t)) : null;
+  $('kpiBest').textContent = best ? mmss(best) : '—';
+  $('kpiBest').className = 'kpi-val ' + (best ? (best < 480 ? 'text-emerald' : 'text-amber') : '');
+  $('kpiGap').textContent = best ? (best < 480 ? 'SUB-8 ✓' : `${best - 480 + 1}s to go`) : 'no trial yet';
+  const pct = Math.round(done / 35 * 100);
+  $('progFill').style.width = pct + '%';
+  $('progLabel').textContent = `${done}/35 · ${pct}%`;
+  $('progTrack').setAttribute('aria-valuenow', done);
+  $('raceDateTxt').textContent = fmtDate(race);
+}
+
+/* ---------- Today tab ---------- */
+function buildDaySelect() {
+  const s = $('daySelect'); s.innerHTML = '';
+  PLAN.forEach((d, i) => { const o = document.createElement('option'); o.value = i + 1; o.textContent = `Day ${i + 1} · ${d.short}`; s.appendChild(o); });
+}
+function renderToday() {
+  const d = PLAN[sel - 1], dd = dayData(sel);
+  $('daySelect').value = sel;
+  $('prevDay').disabled = sel <= 1; $('nextDay').disabled = sel >= 35;
+  const wk = Math.floor((sel - 1) / 7);
+  const isToday = isPlanActive() && sel === currentDay();
+  $('badgeRow').innerHTML = `<span class="badge badge-week">Wk ${wk + 1}</span><span class="badge badge-${d.type}">${TYPES[d.type].name}</span>${isToday ? '<span class="badge badge-today">Today</span>' : ''}`;
+  $('dayDate').textContent = fmtDate(dateOf(sel));
+  $('workoutHero').dataset.type = d.type;
+  $('wTitle').textContent = d.title;
+  $('wSpecs').innerHTML = [d.dur !== '—' ? '⏱ ' + d.dur : null, ...d.specs].filter(Boolean).map(s => `<span class="spec-chip">${esc(s)}</span>`).join('');
+  $('wSteps').innerHTML = d.steps.map(s => `<li>${esc(s)}</li>`).join('');
+  $('wCue').textContent = '💬 ' + d.cue;
+
+  // checklist
+  const cl = $('checklist'); cl.innerHTML = '';
+  let c = 0;
+  CHECKS.forEach(item => {
+    const on = !!dd.checks[item.id]; if (on) c++;
+    const b = document.createElement('button');
+    b.className = 'check-item'; b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', on);
+    b.innerHTML = `<span class="check-box">${on ? '✓' : ''}</span><span><span class="check-text-main">${esc(item.main)}</span><span class="check-text-sub">${esc(item.sub(d))}</span></span>`;
+    b.onclick = () => {
+      dd.checks[item.id] = !dd.checks[item.id]; save(); renderToday(); renderKPIs();
+      if (item.id === 'workout' && dd.checks.workout) { toast(sel === 35 ? '🏁 Race done!' : `Day ${sel} complete ✓`); navigator.vibrate?.(30); }
+    };
+    cl.appendChild(b);
+  });
+  $('checkCount').textContent = `${c}/${CHECKS.length}`;
+
+  // biometrics
+  $('inRhr').value = dd.rhr ?? ''; $('inSleep').value = dd.sleep ?? ''; $('inRpe').value = dd.rpe ?? '';
+  $('inWeight').value = dd.weight ?? ''; $('inNotes').value = dd.notes ?? '';
+  $('inTT').value = dd.tt ? mmss(dd.tt) : '';
+  $('ttGroup').style.display = (d.type === 'trial' || d.type === 'raceday' || dd.tt) ? '' : 'none';
+  document.querySelectorAll('.ready-btn').forEach(b => { b.className = 'ready-btn' + (dd.ready === b.dataset.ready ? ' active-' + b.dataset.ready : ''); b.setAttribute('aria-pressed', dd.ready === b.dataset.ready); });
+  renderReadyAlert();
+
+  // timer presets
+  renderPresets();
+}
+function rhrBaseline() {
+  const vals = []; for (let n = 1; n <= 35 && vals.length < 5; n++) { const v = S.days[n]?.rhr; if (v) vals.push(v); }
+  return vals.length >= 3 ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+}
+function renderReadyAlert() {
+  const dd = dayData(sel), d = PLAN[sel - 1], a = $('readyAlert');
+  const hard = ['threshold', 'vo2', 'trial', 'engine'].includes(d.type);
+  const base = rhrBaseline();
+  const flags = [];
+  if (base && dd.rhr && dd.rhr - base >= 5) flags.push(`resting HR is ${Math.round(dd.rhr - base)} bpm above your baseline (${Math.round(base)})`);
+  if (dd.sleep && dd.sleep < 6.5) flags.push(`only ${dd.sleep} hrs sleep`);
+  a.className = 'alert-banner';
+  if (dd.ready === 'red') {
+    a.classList.add('show-red');
+    a.textContent = hard ? 'RED: skip the hard work today. Walk 20 min or rest, and move this session to tomorrow (drop the next easy day).' : 'RED: rest or walk only. No guilt — this is part of the plan.';
+  } else if (dd.ready === 'yellow') {
+    a.classList.add('show-yellow');
+    a.textContent = hard ? 'YELLOW: run it, but drop one rep (or 20% of the time) and keep the jogs truly easy.' : 'YELLOW: keep it short and slow. Cut 5–10 minutes if needed.';
+  } else if (flags.length) {
+    a.classList.add('show-yellow');
+    a.textContent = `Heads up: ${flags.join(' and ')}. Consider treating today as YELLOW.`;
+  }
+}
+
+/* ---------- Timer ---------- */
+const GENERIC = {
+  strides: { name: 'Strides 6×20s', segs: () => strides(6) },
+  r400: { name: '400s ×6', segs: () => reps(6, { label: '400 m', secs: secsFor(M400, SPD.int), mph: SPD.int }, { label: 'Jog', secs: 90, mph: SPD.jog }) },
+  goal: { name: 'Goal mile 7:54', segs: () => [seg('Goal-pace mile', secsFor(1, SPD.goal), 'work', SPD.goal)] },
+};
+let T = { key: 'today', segs: [], idx: 0, endAt: 0, left: 0, running: false, done: false };
+function renderPresets() {
+  const row = $('presetRow'); row.innerHTML = '';
+  const today = PLAN[sel - 1].timer;
+  const opts = [];
+  if (today.length) opts.push(['today', `Day ${sel} workout`]);
+  Object.entries(GENERIC).forEach(([k, v]) => opts.push([k, v.name]));
+  if (!opts.some(o => o[0] === T.key) || (T.key === 'today' && !today.length)) T.key = opts[0][0];
+  opts.forEach(([k, name]) => {
+    const b = document.createElement('button');
+    b.className = 'preset-btn' + (k === T.key ? ' active-preset' : ''); b.textContent = name;
+    b.onclick = () => { if (T.running && !confirm('Stop the running timer?')) return; T.key = k; loadTimer(); renderPresets(); };
+    row.appendChild(b);
+  });
+  if (!T.running && T.loadedFor !== `${sel}:${T.key}`) loadTimer();
+}
+function loadTimer() {
+  stopTimer();
+  T.segs = T.key === 'today' ? PLAN[sel - 1].timer : GENERIC[T.key].segs();
+  T.idx = 0; T.left = T.segs[0]?.secs || 0; T.done = false; T.loadedFor = `${sel}:${T.key}`;
+  renderSegList(); drawTimer();
+}
+function renderSegList() {
+  const total = T.segs.reduce((a, s) => a + s.secs, 0);
+  $('segList').innerHTML = T.segs.map((s, i) => `<li data-i="${i}"><span>${esc(s.label)}</span><span>${mmss(s.secs)}${s.mph ? ' · ' + s.mph.toFixed(1) : ''}</span></li>`).join('') +
+    `<li><span><b>Total</b></span><span><b>${mmss(total)}</b></span></li>`;
+}
+function drawTimer() {
+  const s = T.segs[T.idx];
+  const tag = $('tPhase');
+  if (!s) { tag.textContent = 'Rest day — no timer'; tag.dataset.kind = ''; $('tClock').textContent = '0:00'; $('tSpeed').textContent = ''; $('tRound').textContent = ''; return; }
+  if (T.done) { tag.textContent = 'Finished 🎉'; tag.dataset.kind = 'cool'; $('tClock').textContent = '0:00'; $('tSpeed').textContent = ''; $('tRound').textContent = 'Nice work. Tick it off below.'; $('tBar').style.width = '100%'; }
+  else {
+    const left = T.running ? Math.max(0, (T.endAt - Date.now()) / 1000) : T.left;
+    tag.textContent = s.kind === 'work' ? 'WORK' : s.kind === 'rest' ? 'RECOVER' : s.label;
+    tag.dataset.kind = s.kind;
+    $('tClock').textContent = mmss(Math.ceil(left - 0.001));
+    $('tSpeed').textContent = s.mph ? `${s.mph.toFixed(1)} mph · ${paceFromMph(s.mph)}/mi` : 'your effort';
+    const next = T.segs[T.idx + 1];
+    $('tRound').textContent = `${s.kind === 'work' ? s.label + ' · ' : ''}next: ${next ? `${next.label} ${mmss(next.secs)}` : 'done'}`;
+    $('tBar').style.width = (100 * (1 - left / s.secs)) + '%';
+  }
+  $('tStart').textContent = T.running ? 'Pause' : (T.done ? 'Again' : (T.idx || T.left !== s.secs ? 'Resume' : 'Start'));
+  $('tStart').className = 'ctrl-btn ' + (T.running ? 'btn-pause' : 'btn-start');
+  document.querySelectorAll('#segList li[data-i]').forEach(li => { const i = +li.dataset.i; li.className = i === T.idx && !T.done ? 'now' : (i < T.idx || T.done ? 'past' : ''); });
+}
+let tickI = null;
+function startTimer() {
+  if (!T.segs.length) return;
+  if (T.done) { T.idx = 0; T.left = T.segs[0].secs; T.done = false; }
+  ensureAudio();
+  T.running = true; T.endAt = Date.now() + T.left * 1000;
+  clearInterval(tickI); tickI = setInterval(tick, 200);
+  requestWake();
+  if (T.idx === 0 && T.left === T.segs[0].secs) announce(T.segs[0]);
+  drawTimer();
+}
+function pauseTimer() { T.left = Math.max(0, (T.endAt - Date.now()) / 1000); T.running = false; clearInterval(tickI); releaseWake(); drawTimer(); }
+function stopTimer() { T.running = false; clearInterval(tickI); releaseWake(); }
+let lastCount = null;
+function tick() {
+  // compute from wall clock, so throttled/backgrounded intervals never drift
+  let now = Date.now(), advanced = false;
+  while (T.running && now >= T.endAt) {
+    T.idx++;
+    if (T.idx >= T.segs.length) { T.running = false; T.done = true; T.idx = T.segs.length - 1; clearInterval(tickI); releaseWake(); beep(880, 0.6); navigator.vibrate?.([200, 100, 200, 100, 400]); speak('Workout complete. Great job.'); break; }
+    T.endAt += T.segs[T.idx].secs * 1000; advanced = true;
+  }
+  if (advanced && T.running) { announce(T.segs[T.idx]); }
+  if (T.running) {
+    const left = Math.ceil((T.endAt - now) / 1000);
+    if (left <= 3 && left >= 1 && left !== lastCount) { lastCount = left; beep(660, 0.12); }
+  }
+  drawTimer();
+}
+function announce(s) {
+  lastCount = null;
+  beep(s.kind === 'work' ? 990 : 520, 0.35); navigator.vibrate?.(s.kind === 'work' ? [300, 80, 300] : 250);
+  const speed = s.mph ? `, ${String(s.mph.toFixed(1)).replace('.', ' point ')} miles per hour` : '';
+  const m = Math.floor(s.secs / 60), sec = s.secs % 60;
+  const dur = [m ? `${m} minute${m > 1 ? 's' : ''}` : '', sec ? `${sec} seconds` : ''].filter(Boolean).join(' ');
+  speak(`${s.label.replace('/', ' of ').replace('½', 'half')}${speed}. ${dur}`);
+}
+function speak(text) {
+  if (!S.voice || !('speechSynthesis' in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; speechSynthesis.speak(u); } catch (e) {}
+}
+
+/* Screen wake lock while the timer runs (treadmill: phone on the console) */
+let wake = null;
+async function requestWake() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {} }
+function releaseWake() { if (!metro.on) { try { wake?.release(); } catch (e) {} wake = null; } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (T.running || metro.on) requestWake(); if (T.running) tick(); } });
+
+/* ---------- Audio: beeps + look-ahead scheduled metronome (no setInterval drift) ---------- */
+let ac = null;
+function ensureAudio() {
+  try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+  return ac;
+}
+function tone(freq, when, dur, vol = 0.25) {
+  if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.value = freq; o.type = 'square';
+  g.gain.setValueAtTime(vol, when); g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+  o.connect(g).connect(ac.destination); o.start(when); o.stop(when + dur + 0.02);
+}
+function beep(freq, dur) { if (ensureAudio()) tone(freq, ac.currentTime + 0.01, dur, 0.2); }
+const metro = { on: false, next: 0, count: 0, timer: null };
+function metroSchedule() {
+  const spb = 60 / S.bpm;
+  while (metro.next < ac.currentTime + 0.12) {
+    const accent = metro.count % 2 === 0;
+    tone(accent ? 1500 : 1100, metro.next, 0.03, accent ? 0.22 : 0.14);
+    const delay = Math.max(0, (metro.next - ac.currentTime) * 1000);
+    setTimeout(flashBeat, delay);
+    metro.next += spb; metro.count++;
+  }
+}
+function flashBeat() { const d = $('beatDot'); d.classList.add('beat'); setTimeout(() => d.classList.remove('beat'), 70); }
+function toggleMetro() {
+  if (!ensureAudio()) { toast('Audio not available'); return; }
+  metro.on = !metro.on;
+  if (metro.on) { metro.next = ac.currentTime + 0.05; metro.count = 0; metro.timer = setInterval(metroSchedule, 25); metroSchedule(); requestWake(); }
+  else { clearInterval(metro.timer); if (!T.running) releaseWake(); }
+  $('tMetro').classList.toggle('on', metro.on); $('tMetro').setAttribute('aria-pressed', metro.on);
+}
+function setBpm(v) { S.bpm = Math.max(140, Math.min(200, v)); $('bpmVal').textContent = S.bpm; save(); }
+
+/* ---------- Plan tab ---------- */
+function renderPlan() {
+  $('legendRow').innerHTML = Object.entries(TYPES).map(([k, v]) => `<span class="badge badge-${k}">${v.name}</span>`).join('');
+  const cur = isPlanActive() ? currentDay() : -1;
+  let html = '';
+  for (let w = 0; w < 5; w++) {
+    let done = 0;
+    let cells = '';
+    for (let i = 0; i < 7; i++) {
+      const n = w * 7 + i + 1, d = PLAN[n - 1], dd = S.days[n];
+      const isDone = !!dd?.checks?.workout; if (isDone) done++;
+      const dt = dateOf(n);
+      cells += `<button class="cal-cell${isDone ? ' is-done' : ''}${n === sel ? ' is-selected' : ''}${n === cur ? ' is-today' : ''}" data-day="${n}" style="--tc:${TYPES[d.type].color}" aria-label="Day ${n}, ${esc(d.title)}${isDone ? ', done' : ''}">
+        <span class="cal-top"><b>${n}</b><span>${isDone ? '✓' : (dd?.tt ? '⏱' : '')}</span></span>
+        <span class="cal-title">${esc(d.short)}</span>
+        <span class="cal-foot">${dt.toLocaleDateString(undefined, { weekday: 'narrow' })} ${dt.getDate()}</span>
+      </button>`;
+    }
+    html += `<div class="week-block"><div class="week-header"><h3>${WEEKS[w].name}</h3><span>${WEEKS[w].focus} · ${done}/7</span></div><div class="calendar-grid">${cells}</div></div>`;
+  }
+  $('calendar').innerHTML = html;
+}
+
+/* ---------- Stats tab ---------- */
+function renderStats() {
+  const tr = trials();
+  if (!tr.length) $('trialList').innerHTML = '<div class="chart-empty">No mile times yet. Log one on Day 1, 15 or 35 (or any day you run a mile).</div>';
+  else {
+    const first = tr[0].t;
+    $('trialList').innerHTML = `<div class="table-scroll" style="max-height:none"><table class="pace-table"><thead><tr><th>Day</th><th>Time</th><th>MPH</th><th>vs 8:00</th><th>vs Day ${tr[0].n}</th></tr></thead><tbody>` +
+      tr.map(x => `<tr class="${x.t < 480 ? 'highlight-goal' : ''}"><td>${x.n}</td><td>${mmss(x.t)}</td><td>${(3600 / x.t).toFixed(2)}</td><td>${x.t < 480 ? '−' + (480 - x.t) + 's ✓' : '+' + (x.t - 480) + 's'}</td><td>${x.n === tr[0].n ? '—' : (x.t - first <= 0 ? '−' : '+') + Math.abs(x.t - first) + 's'}</td></tr>`).join('') +
+      '</tbody></table></div>';
+  }
+  lineChart($('chartRhr'), 'rhr', '#06b6d4', v => `${v} bpm`);
+  lineChart($('chartSleep'), 'sleep', '#a855f7', v => `${v} h`, 7.5);
+}
+function lineChart(el, field, color, fmt, ref) {
+  const pts = [];
+  for (let n = 1; n <= 35; n++) { const v = S.days[n]?.[field]; if (v !== undefined && v !== null && v !== '') pts.push({ n, v: +v }); }
+  if (pts.length < 2) { el.innerHTML = `<div class="chart-empty">Log at least two days to see a trend.</div>`; return; }
+  const W = 340, H = 140, L = 30, R = 8, Tp = 10, B = 22;
+  let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
+  if (ref !== undefined) { lo = Math.min(lo, ref); hi = Math.max(hi, ref); }
+  const pad = Math.max(1, (hi - lo) * 0.15); lo = Math.floor(lo - pad); hi = Math.ceil(hi + pad);
+  const x = n => L + (n - 1) / 34 * (W - L - R);
+  const y = v => Tp + (1 - (v - lo) / (hi - lo)) * (H - Tp - B);
+  const ticks = [lo, Math.round((lo + hi) / 2), hi];
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${field === 'rhr' ? 'Resting heart rate' : 'Sleep'} by day">`;
+  ticks.forEach(t => { svg += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#263349" stroke-width="1"/><text x="${L - 5}" y="${y(t) + 3.5}" fill="#8b9ab0" font-size="10" text-anchor="end">${t}</text>`; });
+  [1, 8, 15, 22, 29, 35].forEach(n => { svg += `<text x="${x(n)}" y="${H - 6}" fill="#8b9ab0" font-size="10" text-anchor="${n === 35 ? 'end' : n === 1 ? 'start' : 'middle'}">D${n}</text>`; });
+  if (ref !== undefined) svg += `<line x1="${L}" x2="${W - R}" y1="${y(ref)}" y2="${y(ref)}" stroke="#a3b1c6" stroke-dasharray="3 3" stroke-width="1"/><text x="${W - R}" y="${y(ref) - 4}" fill="#a3b1c6" font-size="10" text-anchor="end">target ${ref}</text>`;
+  svg += `<polyline fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(p => `${x(p.n)},${y(p.v)}`).join(' ')}"/>`;
+  pts.forEach(p => { svg += `<circle cx="${x(p.n)}" cy="${y(p.v)}" r="3.5" fill="${color}" stroke="#0f172a" stroke-width="2"/>`; });
+  svg += `<line class="xh" x1="0" x2="0" y1="${Tp}" y2="${H - B}" stroke="#a3b1c6" stroke-width="1" visibility="hidden"/>`;
+  svg += `<rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent" class="hit"/></svg><div class="chart-tip"></div>`;
+  el.innerHTML = svg;
+  const svgEl = el.querySelector('svg'), tip = el.querySelector('.chart-tip'), xh = el.querySelector('.xh');
+  const show = ev => {
+    const r = svgEl.getBoundingClientRect();
+    const cx = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width * W;
+    let best = pts[0]; pts.forEach(p => { if (Math.abs(x(p.n) - cx) < Math.abs(x(best.n) - cx)) best = p; });
+    xh.setAttribute('x1', x(best.n)); xh.setAttribute('x2', x(best.n)); xh.setAttribute('visibility', 'visible');
+    tip.style.display = 'block';
+    tip.style.left = (x(best.n) / W * r.width + 8) + 'px'; tip.style.top = (y(best.v) / H * r.height + 8) + 'px';
+    tip.textContent = `Day ${best.n} · ${fmt(best.v)}`;
+  };
+  const hide = () => { tip.style.display = 'none'; xh.setAttribute('visibility', 'hidden'); };
+  svgEl.addEventListener('pointermove', show); svgEl.addEventListener('pointerdown', show); svgEl.addEventListener('pointerleave', hide);
+}
+function renderPaceTable() {
+  let rows = '';
+  for (let t = 60; t <= 90; t++) {
+    const mph = t / 10;
+    const goal = mph === 7.5;
+    rows += `<tr class="${goal ? 'highlight-goal' : ''}"><td>${mph.toFixed(1)}${goal ? ' ★' : ''}</td><td>${paceFromMph(mph)}</td><td>${(mph * 1.60934).toFixed(1)}</td><td>${mmss(secsFor(M400, mph))}</td><td>${mmss(3600 / mph)}</td></tr>`;
+  }
+  $('paceBody').innerHTML = rows;
+}
+function convFromPace() {
+  const s = parseMMSS($('convPace').value);
+  if (!s) { $('convOut').textContent = ''; return; }
+  const mph = 3600 / s; $('convMph').value = mph.toFixed(2);
+  $('convOut').innerHTML = `<b>${mph.toFixed(2)} mph</b> · ${(mph * 1.60934).toFixed(2)} km/h · 400 m in <b>${mmss(s * M400)}</b> · ${s < 480 ? 'sub-8 ✓' : (s - 480) + 's slower than goal'}`;
+}
+function convFromMph() {
+  const mph = parseFloat($('convMph').value);
+  if (!(mph > 0)) { $('convOut').textContent = ''; return; }
+  const s = 3600 / mph; $('convPace').value = mmss(s);
+  $('convOut').innerHTML = `<b>${mmss(s)} /mi</b> · ${(mph * 1.60934).toFixed(2)} km/h · 400 m in <b>${mmss(s * M400)}</b>`;
+}
+
+/* ---------- Tabs ---------- */
+function showTab(name) {
+  document.querySelectorAll('.nav-btn').forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+  if (name === 'plan') renderPlan();
+  if (name === 'stats') renderStats();
+  window.scrollTo({ top: 0 });
+  try { sessionStorage.setItem('sub8-tab', name); } catch (e) {}
+}
+
+/* ---------- Wire up ---------- */
+function selectDay(n) {
+  if (T.running && n !== sel && T.key === 'today' && !confirm('A workout timer is running. Switch day and stop it?')) { $('daySelect').value = sel; return; }
+  if (T.running && n !== sel && T.key === 'today') stopTimer();
+  sel = Math.min(35, Math.max(1, n)); renderToday();
+}
+function bindInput(id, field, parse) {
+  $(id).addEventListener('input', () => {
+    const dd = dayData(sel), raw = $(id).value;
+    const v = parse(raw);
+    if (v === null || v === undefined || v === '' || Number.isNaN(v)) delete dd[field]; else dd[field] = v;
+    save();
+    if (field === 'rhr' || field === 'sleep') renderReadyAlert();
+  });
+}
+function init() {
+  load();
+  buildDaySelect();
+  sel = currentDay();
+  $('bpmVal').textContent = S.bpm;
+  $('voiceToggle').setAttribute('aria-pressed', S.voice);
+  $('startDate').value = S.start; $('baseBpm').value = S.bpm;
+
+  document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  $('prevDay').onclick = () => selectDay(sel - 1);
+  $('nextDay').onclick = () => selectDay(sel + 1);
+  $('daySelect').onchange = e => selectDay(+e.target.value);
+  // swipe left/right on the workout card to change day
+  let sx = null, sy = null;
+  $('workoutHero').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  $('workoutHero').addEventListener('touchend', e => {
+    if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) selectDay(sel + (dx < 0 ? 1 : -1));
+  });
+
+  document.querySelectorAll('.ready-btn').forEach(b => b.onclick = () => {
+    const dd = dayData(sel); dd.ready = dd.ready === b.dataset.ready ? undefined : b.dataset.ready; if (!dd.ready) delete dd.ready;
+    save(); renderToday();
+  });
+  bindInput('inRhr', 'rhr', v => v === '' ? null : Math.round(+v));
+  bindInput('inSleep', 'sleep', v => v === '' ? null : +v);
+  bindInput('inRpe', 'rpe', v => v === '' ? null : Math.min(10, Math.max(1, Math.round(+v))));
+  bindInput('inWeight', 'weight', v => v === '' ? null : +v);
+  bindInput('inNotes', 'notes', v => v.trim() ? v : null);
+  $('inTT').addEventListener('change', () => {
+    const dd = dayData(sel), raw = $('inTT').value.trim();
+    if (!raw) { delete dd.tt; save(); renderKPIs(); return; }
+    const s = parseMMSS(raw);
+    if (!s || s < 180 || s > 1200) { toast('Enter a time like 8:24'); $('inTT').value = dd.tt ? mmss(dd.tt) : ''; return; }
+    dd.tt = s; $('inTT').value = mmss(s); save(); renderKPIs();
+    toast(s < 480 ? `🎉 ${mmss(s)} — SUB-8!` : `Logged ${mmss(s)} · ${s - 480 + 1}s to sub-8`);
+  });
+
+  $('tStart').onclick = () => (T.running ? pauseTimer() : startTimer());
+  $('tReset').onclick = () => { loadTimer(); };
+  $('tMetro').onclick = toggleMetro;
+  $('bpmDown').onclick = () => setBpm(S.bpm - 2);
+  $('bpmUp').onclick = () => setBpm(S.bpm + 2);
+  $('voiceToggle').onclick = () => { S.voice = !S.voice; $('voiceToggle').setAttribute('aria-pressed', S.voice); save(); if (S.voice) speak('Voice cues on'); };
+
+  $('convPace').addEventListener('input', convFromPace);
+  $('convMph').addEventListener('input', convFromMph);
+  renderPaceTable();
+
+  $('startDate').addEventListener('change', e => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) return;
+    S.start = e.target.value; save(); sel = currentDay(); renderAll(); toast('Plan dates updated');
+  });
+  $('baseBpm').addEventListener('change', e => { const v = parseInt(e.target.value, 10); if (v) setBpm(v); e.target.value = S.bpm; });
+
+  $('btnExport').onclick = async () => {
+    const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+    const name = `sub8-backup-${todayISO()}.json`;
+    try {
+      const file = new File([blob], name, { type: 'application/json' });
+      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Sub-8 backup' }); return; }
+    } catch (e) { if (e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('Backup downloaded');
+  };
+  $('btnImport').onclick = () => $('importFile').click();
+  $('importFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!data || typeof data.days !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(data.start)) throw new Error('bad');
+      if (!confirm('Replace everything on this phone with the backup?')) return;
+      S = Object.assign(defaults(), data); save(); sel = currentDay(); renderAll(); toast('Backup restored');
+    } catch (err) { toast('That file isn\'t a Sub-8 backup'); }
+    e.target.value = '';
+  };
+  $('btnReset').onclick = () => {
+    if (!confirm('Erase all logs and checkmarks? Export a backup first if unsure.')) return;
+    const keep = { start: S.start, bpm: S.bpm, voice: S.voice };
+    S = Object.assign(defaults(), keep); save(); renderAll(); toast('All data cleared');
+  };
+
+  renderAll();
+  let tab = 'today'; try { tab = sessionStorage.getItem('sub8-tab') || 'today'; } catch (e) {}
+  showTab(tab);
+
+  // roll over to the new day if the app is left open past midnight
+  let lastDate = todayISO();
+  setInterval(() => { if (todayISO() !== lastDate) { lastDate = todayISO(); if (!T.running) { sel = currentDay(); renderAll(); } } }, 60000);
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+function renderAll() { renderKPIs(); renderToday(); renderPlan(); $('startDate').value = S.start; }
+
+init();
+})();
+</script>
+</body>
+</html>
