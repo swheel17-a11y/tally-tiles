@@ -364,6 +364,7 @@
             <ul class="workout-steps" id="wSteps"></ul>
             <div class="coach-cue" id="wCue"></div>
           </div>
+          <div class="alert-banner" id="paceNote"></div>
 
           <div class="treadmill-deck" id="deck">
             <div class="deck-top">
@@ -442,6 +443,7 @@
   <section class="tab-panel" id="tab-stats" role="tabpanel">
     <div class="card">
       <div class="card-header"><div class="card-title">Mile time trials</div><div class="card-note">target 8:00</div></div>
+      <div class="alert-banner" id="verdict"></div>
       <div id="trialList"></div>
     </div>
     <div class="card">
@@ -578,6 +580,13 @@
         </ul>
       </div>
       <div class="card">
+        <div class="card-header"><div class="card-title">Strength (2× a week, ~15 min)</div></div>
+        <ul class="pb-list">
+          <li><strong>Strength A · legs & spring</strong> (3 rounds): 10 split squats each leg · 12 single-leg calf raises each leg (slow down) · 8 single-leg Romanian deadlifts each leg · 3 × 20 s pogo hops (quick, stiff ankles)</li><li><strong>Strength B · hips & core</strong> (3 rounds): 30 s plank + 20 s side plank each side · 10 dead bugs each side · 12 single-leg glute bridges each leg · 10 lateral lunges each side · 2 × 20 m A-skips</li>
+          <li><strong>When:</strong> after easy runs or cross-training, never before a hard session. It's already on the right days in the plan.</li>
+        </ul>
+      </div>
+      <div class="card">
         <div class="card-header"><div class="card-title">Fuel & recovery</div></div>
         <ul class="pb-list">
           <li><strong>Sleep 7.5+ hrs.</strong> The single biggest lever you have.</li>
@@ -590,10 +599,10 @@
       <div class="card">
         <div class="card-header"><div class="card-title">Settings</div></div>
         <div class="form-row-2">
-          <div class="input-group"><label for="startDate">Plan start date</label><input class="input-field" id="startDate" type="date"></div>
+          <div class="input-group"><label for="raceDate">Race date (Day 35)</label><input class="input-field" id="raceDate" type="date"></div>
           <div class="input-group"><label for="baseBpm">Default cadence</label><input class="input-field" id="baseBpm" type="number" inputmode="numeric" min="140" max="200"></div>
         </div>
-        <div class="card-note">Day 35 (race day) is <b id="raceDateTxt"></b>. Change the start date to move the whole plan.</div>
+        <div class="card-note">Day 1 is <b id="startDateTxt"></b> and race day is <b id="raceDateTxt"></b>. Change the race date to move the whole plan.</div>
       </div>
     </div>
 
@@ -749,6 +758,19 @@ const PLAN = [
     cue: 'You\'ve run every piece of this already. Trust lap 1, fight lap 3, empty lap 4.', timer: ttTimer() },
 ];
 
+const STRENGTH = {
+  A: { name: 'Strength A · legs & spring', items: ['10 split squats each leg', '12 single-leg calf raises each leg (slow down)', '8 single-leg Romanian deadlifts each leg', '3 × 20 s pogo hops (quick, stiff ankles)'], rounds: 3 },
+  B: { name: 'Strength B · hips & core', items: ['30 s plank + 20 s side plank each side', '10 dead bugs each side', '12 single-leg glute bridges each leg', '10 lateral lunges each side', '2 × 20 m A-skips'], rounds: 3 },
+  L: { name: 'Strength · taper (light)', items: ['8 split squats each leg', '12 calf raises each leg', '30 s plank'], rounds: 2 },
+};
+const STRENGTH_DAYS = { 2: 'A', 4: 'B', 9: 'A', 11: 'B', 16: 'A', 18: 'B', 23: 'A', 25: 'B', 30: 'L' };
+Object.entries(STRENGTH_DAYS).forEach(([n, k]) => {
+  const d = PLAN[n - 1], st = STRENGTH[k];
+  d.steps = d.steps.filter(x => !/strength/i.test(x)).concat(`${st.name}, ${st.rounds} rounds (≈15 min): ${st.items.join(' · ')}`);
+  d.specs = d.specs.filter(x => !/strength/i.test(x)).concat('+ ' + st.name.split(' · ')[0]);
+  d.strength = k;
+});
+
 const CHECKS = [
   { id: 'workout', main: 'Complete today\'s session', sub: d => d.type === 'rest' ? 'Walk + mobility counts today' : d.title },
   { id: 'sleep', main: 'Sleep 7.5+ hours', sub: () => 'Lights out on time, phone out of the bedroom' },
@@ -762,7 +784,13 @@ const todayISO = () => fmtISO(new Date());
 function fmtISO(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function parseISO(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
 const DEFAULT_PROFILE = { set: false, units: 'imperial', sex: 'm', age: 35, heightCm: 177.8, weightKg: 81.6, activity: 1.375, deficit: 400 };
-function defaults() { return { version: 2, start: todayISO(), bpm: 170, voice: true, days: {}, food: {}, profile: { ...DEFAULT_PROFILE } }; }
+// New plans aim at New Year's Day when it's 4–8 weeks out, otherwise start today
+function defaultStart() {
+  const t = parseISO(todayISO()), j = new Date(t.getFullYear() + 1, 0, 1), days = Math.round((j - t) / 86400000);
+  if (days >= 28 && days <= 60) { j.setDate(j.getDate() - 34); return fmtISO(j); }
+  return todayISO();
+}
+function defaults() { return { version: 2, start: defaultStart(), bpm: 170, voice: true, days: {}, food: {}, profile: { ...DEFAULT_PROFILE } }; }
 let S = defaults();
 function load() {
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(defaults(), JSON.parse(raw)); } catch (e) {}
@@ -818,7 +846,7 @@ function trials() {
 function renderKPIs() {
   const cur = currentDay();
   $('kpiDay').textContent = `${cur}/35`;
-  $('kpiWeek').textContent = isPlanActive() ? WEEKS[Math.floor((cur - 1) / 7)].name.split(' · ')[0] : (parseISO(todayISO()) < parseISO(S.start) ? 'not started' : 'plan finished');
+  $('kpiWeek').textContent = isPlanActive() ? WEEKS[Math.floor((cur - 1) / 7)].name.split(' · ')[0] : (parseISO(todayISO()) < parseISO(S.start) ? `starts ${dateOf(1).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : 'plan finished');
   const race = dateOf(35);
   const daysLeft = Math.round((race - parseISO(todayISO())) / DAY_MS);
   $('kpiRace').textContent = daysLeft > 0 ? `${daysLeft}d` : daysLeft === 0 ? 'TODAY' : 'done';
@@ -840,6 +868,7 @@ function renderKPIs() {
   $('progLabel').textContent = `${done}/35 · ${pct}%`;
   $('progTrack').setAttribute('aria-valuenow', done);
   $('raceDateTxt').textContent = fmtDate(race);
+  $('startDateTxt').textContent = fmtDate(dateOf(1));
 }
 
 /* ---------- Today tab ---------- */
@@ -860,6 +889,14 @@ function renderToday() {
   $('wSpecs').innerHTML = [d.dur !== '—' ? '⏱ ' + d.dur : null, ...d.specs].filter(Boolean).map(s => `<span class="spec-chip">${esc(s)}</span>`).join('');
   $('wSteps').innerHTML = d.steps.map(s => `<li>${esc(s)}</li>`).join('');
   $('wCue').textContent = '💬 ' + d.cue;
+  const adj = paceAdj(sel), pn = $('paceNote');
+  pn.className = 'alert-banner';
+  if (adj.off < 0 && ['threshold', 'vo2', 'engine'].includes(d.type)) {
+    pn.classList.add('show-info');
+    pn.textContent = `Paces adjusted ${adj.off.toFixed(1)} mph from your Day ${adj.from} mile (${mmss(adj.t)}). The timer already uses the adjusted speeds — run those, not the ones written above.`;
+  } else if (dd.tt && (d.type === 'trial' || d.type === 'raceday')) {
+    const v = verdict(dd.tt, sel); pn.classList.add(v.cls); pn.textContent = v.text;
+  }
 
   // checklist
   const cl = $('checklist'); cl.innerHTML = '';
@@ -932,12 +969,23 @@ function renderPresets() {
     b.onclick = () => { if (T.running && !confirm('Stop the running timer?')) return; T.key = k; loadTimer(); renderPresets(); };
     row.appendChild(b);
   });
-  if (!T.running && T.loadedFor !== `${sel}:${T.key}`) loadTimer();
+  if (!T.running && T.loadedFor !== `${sel}:${T.key}:${paceAdj(sel).off}`) loadTimer();
 }
+// If your latest mile trial is slower than ~8:27, hard work speeds drop to match (max 1 mph) until the next trial.
+function paceAdj(n) {
+  let t = null, from = null;
+  for (let i = n - 1; i >= 1; i--) { if (S.days[i]?.tt) { t = S.days[i].tt; from = i; break; } }
+  if (!t) return { off: 0 };
+  const off = Math.max(-1, Math.min(0, Math.round((3600 / t - 7.1) * 10) / 10));
+  return { off, from, t };
+}
+const adjSegs = (segs, off) => off ? segs.map(s => s.kind === 'work' && s.mph >= 6.8 && !/MILE/.test(s.label) ? { ...s, mph: +(s.mph + off).toFixed(1) } : s) : segs;
 function loadTimer() {
   stopTimer();
-  T.segs = T.key === 'today' ? PLAN[sel - 1].timer : GENERIC[T.key].segs();
-  T.idx = 0; T.left = T.segs[0]?.secs || 0; T.done = false; T.loadedFor = `${sel}:${T.key}`;
+  const adj = paceAdj(sel);
+  T.segs = adjSegs(T.key === 'today' ? PLAN[sel - 1].timer : GENERIC[T.key].segs(), adj.off);
+  T.adj = adj.off;
+  T.idx = 0; T.left = T.segs[0]?.secs || 0; T.done = false; T.loadedFor = `${sel}:${T.key}:${T.adj}`;
   renderSegList(); drawTimer();
 }
 function renderSegList() {
@@ -1071,8 +1119,22 @@ function renderPlan() {
 }
 
 /* ---------- Stats tab ---------- */
+function verdict(t, n) {
+  const gap = t - 479, left = 35 - n;
+  if (t < 480) return { cls: 'show-info', text: `${mmss(t)} — already sub-8. Use the plan to bank margin: aim for 7:45 on race day.` };
+  if (n === 35) return { cls: 'show-yellow', text: `${mmss(t)} — ${gap}s off. That's real progress; rerun the mile in 3–4 weeks after a short rebuild.` };
+  if (n >= 15) return gap <= 20 ? { cls: 'show-info', text: `${mmss(t)} — ${gap}s to go with ${left} days left. On track: nail the 800s and the race rehearsal.` }
+    : { cls: 'show-yellow', text: `${mmss(t)} — ${gap}s to go with ${left} days left. Tough but not impossible; prioritise sleep, hit every VO2 day, and run an even race.` };
+  if (t <= 510) return { cls: 'show-info', text: `${mmss(t)} — ${gap}s to find in 5 weeks. Very realistic if you hit the sessions.` };
+  if (t <= 540) return { cls: 'show-info', text: `${mmss(t)} — ${gap}s to find. Realistic with consistency; the plan will slow your work speeds a little until Day 15.` };
+  if (t <= 570) return { cls: 'show-yellow', text: `${mmss(t)} — ${gap}s to find. A stretch: newer runners can gain this fast, but expect it to be close. Speeds are scaled to you.` };
+  return { cls: 'show-yellow', text: `${mmss(t)} — ${gap}s to find. Sub-8 by race day is unlikely, but a big PR is very likely. Follow the scaled speeds and keep sub-8 as the next goal.` };
+}
 function renderStats() {
   const tr = trials();
+  const last = tr[tr.length - 1];
+  $('verdict').className = 'alert-banner' + (last ? ' ' + verdict(last.t, last.n).cls : '');
+  $('verdict').textContent = last ? verdict(last.t, last.n).text : '';
   if (!tr.length) $('trialList').innerHTML = '<div class="chart-empty">No mile times yet. Log one on Day 1, 15 or 35 (or any day you run a mile).</div>';
   else {
     const first = tr[0].t;
@@ -1339,7 +1401,7 @@ function init() {
   sel = currentDay();
   $('bpmVal').textContent = S.bpm;
   $('voiceToggle').setAttribute('aria-pressed', S.voice);
-  $('startDate').value = S.start; $('baseBpm').value = S.bpm;
+  $('raceDate').value = fmtISO(dateOf(35)); $('baseBpm').value = S.bpm;
 
   document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => showTab(b.dataset.tab));
   $('prevDay').onclick = () => selectDay(sel - 1);
@@ -1367,7 +1429,7 @@ function init() {
     if (!raw) { delete dd.tt; save(); renderKPIs(); return; }
     const s = parseMMSS(raw);
     if (!s || s < 180 || s > 1200) { toast('Enter a time like 8:24'); $('inTT').value = dd.tt ? mmss(dd.tt) : ''; return; }
-    dd.tt = s; $('inTT').value = mmss(s); save(); renderKPIs();
+    dd.tt = s; $('inTT').value = mmss(s); save(); renderKPIs(); renderToday();
     toast(s < 480 ? `🎉 ${mmss(s)} — SUB-8!` : `Logged ${mmss(s)} · ${s - 480 + 1}s to sub-8`);
   });
 
@@ -1382,9 +1444,9 @@ function init() {
   $('convMph').addEventListener('input', convFromMph);
   renderPaceTable();
 
-  $('startDate').addEventListener('change', e => {
+  $('raceDate').addEventListener('change', e => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) return;
-    S.start = e.target.value; save(); sel = currentDay(); renderAll(); toast('Plan dates updated');
+    const d = parseISO(e.target.value); d.setDate(d.getDate() - 34); S.start = fmtISO(d); save(); sel = currentDay(); renderAll(); toast('Plan dates updated');
   });
   $('baseBpm').addEventListener('change', e => { const v = parseInt(e.target.value, 10); if (v) setBpm(v); e.target.value = S.bpm; });
 
@@ -1426,7 +1488,7 @@ function init() {
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-function renderAll() { renderKPIs(); renderToday(); renderPlan(); renderFuel(); $('startDate').value = S.start; }
+function renderAll() { renderKPIs(); renderToday(); renderPlan(); renderFuel(); $('raceDate').value = fmtISO(dateOf(35)); }
 
 init();
 })();
