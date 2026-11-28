@@ -312,7 +312,7 @@
   <div class="header-inner">
     <div class="brand-row">
       <div class="brand-title"><span class="pulse-dot" aria-hidden="true"></span>Sub-8 Mile Command</div>
-      <div class="target-pill">JAN 1 · 10:45 → SUB-8</div>
+      <div class="target-pill">JAN 1 · 9:45 → SUB-8</div>
     </div>
     <div class="kpi-grid">
       <div class="kpi-box"><div class="kpi-label">Day</div><div class="kpi-val" id="kpiDay">1/35</div><div class="kpi-sub" id="kpiWeek">Week 1</div></div>
@@ -442,7 +442,7 @@
   <!-- STATS -->
   <section class="tab-panel" id="tab-stats" role="tabpanel">
     <div class="card">
-      <div class="card-header"><div class="card-title">Mile time trials</div><div class="card-note">Jan 1 goal 10:45</div></div>
+      <div class="card-header"><div class="card-title">Mile time trials</div><div class="card-note">Jan 1 goal 9:45</div></div>
       <div class="alert-banner" id="verdict"></div>
       <div id="trialList"></div>
     </div>
@@ -555,28 +555,28 @@
         <ul class="pb-list">
           <li><strong>Walk 3.3–3.8 mph.</strong> Walk breaks and walk days. Brisk = 3.7–3.8, slightly out of breath.</li>
           <li><strong>Easy run 4.6–4.8 mph</strong> (12:30–13:00/mi). You can talk in full sentences. Most of your running.</li>
-          <li><strong>Steady 5.0 mph</strong> (12:00/mi). Short sentences only.</li>
-          <li><strong>Goal pace 5.6 mph</strong> (10:43/mi). Your Jan 1 mile. Hard but controlled.</li>
-          <li><strong>Pickups 6.0 mph</strong> (10:00/mi). 30 s, quick light feet, never a sprint.</li>
+          <li><strong>Steady 5.3 mph</strong> (11:19/mi). Short sentences only.</li>
+          <li><strong>Goal pace 6.2 mph</strong> (9:41/mi). Your Jan 1 mile. Hard but controlled.</li>
+          <li><strong>Pickups 6.6 mph</strong> (9:05/mi). 30 s, quick light feet, never a sprint.</li>
           <li><strong>Go by feel, not heart rate.</strong> Treadmill handle and wrist readings are often wrong while running. Use the talk test above.</li>
         </ul>
       </div>
       <div class="card">
-        <div class="card-header"><div class="card-title">Race-day plan (Jan 1)</div></div>
+        <div class="card-header"><div class="card-title">Test-day plan (Jan 1)</div></div>
         <ul class="pb-list">
-          <li><strong>Warm-up:</strong> 5 min brisk walk, 5 min easy jog, 2 × 20 s at 5.8 mph, 2 min walk.</li>
-          <li><strong>First ¼ at 5.4 mph (2:47)</strong> — it will feel too easy. That's correct.</li>
-          <li><strong>Middle ½ at 5.6 mph (5:21)</strong> — settle in, relax your shoulders, short quick steps.</li>
-          <li><strong>Last ¼ up to 6.0 mph</strong> if you have it. Finish strong.</li>
-          <li><strong>That's ≈ 10:40.</strong> On a track: laps of 2:47 · 2:40 · 2:40 · 2:33.</li>
+          <li><strong>Warm-up:</strong> 5 min brisk walk, 5 min easy jog, 2 × 20 s at 6.4 mph, 2 min walk.</li>
+          <li><strong>First ¼ at 6.0 mph (2:30)</strong> — it will feel too easy. That's correct.</li>
+          <li><strong>Middle ½ at 6.2 mph (4:50)</strong> — settle in, relax your shoulders, short quick steps.</li>
+          <li><strong>Last ¼ at 6.6 mph or faster</strong> (2:16) — everything left.</li>
+          <li><strong>That's ≈ 9:36.</strong> On a track: laps of 2:30 · 2:25 · 2:25 · 2:16.</li>
         </ul>
       </div>
       <div class="card">
         <div class="card-header"><div class="card-title">Road to sub-8</div></div>
         <ul class="pb-list">
-          <li><strong>Now → Jan 1:</strong> run the whole mile. Goal <strong>10:45</strong>.</li>
-          <li><strong>Jan → Feb:</strong> 20–30 min nonstop runs, 3–4 days a week. Mile ~10:00.</li>
-          <li><strong>Mar → Apr:</strong> add intervals and steady runs. Mile ~9:00.</li>
+          <li><strong>Now → Jan 1:</strong> aggressive 5-week block. Goal <strong>9:45</strong>, stretch 9:15.</li>
+          <li><strong>Jan → Feb:</strong> keep 4 run days, longer goal-pace reps. Mile ~9:00.</li>
+          <li><strong>Mar → Apr:</strong> faster intervals and steady runs. Mile ~8:15–8:30.</li>
           <li><strong>May → summer:</strong> the sub-8 block. Mile <strong>under 8:00</strong>.</li>
           <li>Rough estimates — losing weight and staying consistent both speed it up.</li>
         </ul>
@@ -588,6 +588,7 @@
           <li><strong>Yellow:</strong> drop one rep or 20% of the time. Easy stays easy.</li>
           <li><strong>Red:</strong> skip the hard work. 20 min walk or rest; push the session one day.</li>
           <li><strong>Pain that changes your stride</strong> = stop. Sore is fine, sharp is not.</li>
+          <li><strong>Shin, knee or foot pain still there the next morning</strong> = swap the next run for a brisk walk or bike. Two missed days beats six weeks hurt.</li>
           <li><strong>Stop and get checked</strong> for chest pain or pressure, dizziness, fainting, or a racing or irregular heartbeat that doesn't settle with rest.</li>
         </ul>
       </div>
@@ -639,16 +640,16 @@
 /* ---------- Plan data ---------- */
 const M400 = 0.2486;
 // Goals: Jan 1 target, stretch, and the long-term mission
-const GOAL = { s: 645, label: '10:45', mph: 5.6, stretch: 600 };
+const GOAL = { s: 585, label: '9:45', mph: 6.2, stretch: 555 };
 const MISSION = 480; // sub-8
-const SPD = { walk: 3.5, brisk: 3.8, jog: 4.8, steady: 5.0, goal: 5.6, pick: 6.0 };
+const SPD = { walk: 3.5, brisk: 3.8, jog: 4.8, steady: 5.3, goal: 6.2, pick: 6.6 };
 const secsFor = (miles, mph) => Math.round(miles / mph * 3600);
 
 const seg = (label, secs, kind, mph) => ({ label, secs, kind, mph });
-const warm = () => [seg('Warm-up walk', 300, 'warm', SPD.brisk), seg('Warm-up jog', 180, 'warm', 4.6)];
+const warm = () => [seg('Warm-up walk', 300, 'warm', SPD.brisk), seg('Warm-up jog', 300, 'warm', 4.6)];
 const walkWarm = (min = 5) => seg('Warm-up walk', min * 60, 'warm', SPD.brisk);
 const cool = (min = 5) => seg('Cool-down walk', min * 60, 'cool', SPD.walk);
-const easy = (min, mph = SPD.jog, label = 'Easy jog') => seg(label, min * 60, 'easy', mph);
+const easy = (min, mph = SPD.jog, label = 'Easy run') => seg(label, min * 60, 'easy', mph);
 function reps(n, work, rest) {
   const out = [];
   for (let i = 1; i <= n; i++) {
@@ -657,122 +658,125 @@ function reps(n, work, rest) {
   }
   return out;
 }
-// run/walk: n × (run m:ss at mph / walk m:ss)
+// run/walk: n × (run at mph / walk)
 const rw = (n, runS, walkS, mph = SPD.jog, label = 'Run') => reps(n, { label, secs: runS, mph }, { label: 'Walk', secs: walkS, mph: SPD.walk });
+const gp = (n, secs, walkS, label = 'Goal pace') => reps(n, { label, secs, mph: SPD.goal }, { label: 'Walk', secs: walkS, mph: SPD.walk });
 const pickups = (n) => reps(n, { label: 'Pickup', secs: 30, mph: SPD.pick }, { label: 'Walk', secs: 90, mph: SPD.walk });
-const halfMile = secsFor(0.5, SPD.goal); // 5:21
+const halfMile = secsFor(0.5, SPD.goal); // 4:50
 
 const TYPES = {
   trial:      { name: 'Mile test',  color: '#facc15' },
   threshold:  { name: 'Steady run', color: '#f59e0b' },
   vo2:        { name: 'Goal pace',  color: '#ef4444' },
-  aerobic:    { name: 'Run/walk',   color: '#06b6d4' },
+  aerobic:    { name: 'Easy run',   color: '#06b6d4' },
   engine:     { name: 'Long',       color: '#10b981' },
   crosstrain: { name: 'Walk + strength', color: '#a855f7' },
   rest:       { name: 'Rest',       color: '#64748b' },
-  raceday:    { name: 'Race day',   color: '#34d399' },
+  raceday:    { name: 'Test day',   color: '#34d399' },
 };
 const WEEKS = [
-  { name: 'Week 1 · Baseline', focus: 'Run/walk habit' },
-  { name: 'Week 2 · Build', focus: 'Longer runs, meet goal pace' },
-  { name: 'Week 3 · Checkpoint', focus: 'Mile test, steady running' },
-  { name: 'Week 4 · Sharpen', focus: 'First 25 min nonstop' },
+  { name: 'Week 1 · Baseline', focus: '4 run days start now' },
+  { name: 'Week 2 · Build', focus: '10 min nonstop, 6.2 mph reps' },
+  { name: 'Week 3 · Checkpoint', focus: 'Mile test, 20 min nonstop' },
+  { name: 'Week 4 · Peak', focus: 'Hardest week, 30 min nonstop' },
   { name: 'Week 5 · Taper', focus: 'Fresh legs for Jan 1' },
 ];
 
 const ttTimer = () => [...warm(), seg('Walk & reset', 120, 'rest', SPD.walk), seg('MILE — run it all', GOAL.s, 'work', SPD.goal), cool(8)];
-const brisk = (min, steps, cue) => ({ type: 'crosstrain', short: `Walk ${min}`, title: `Brisk walk ${min} min + strength`, dur: `${min + 15} min`,
-  specs: ['3.6–3.8 mph', '1–3% incline'], steps: [`${min} min brisk walk — breathing harder, still able to talk`, ...steps], cue, timer: [easy(min, SPD.brisk, 'Brisk walk')] });
-const rest = (cue) => ({ type: 'rest', short: 'Rest', title: 'Rest day', dur: '—', specs: ['Easy walk optional', 'Mobility'], steps: ['Optional easy 15–20 min walk', '10 min mobility: calves, hips, ankles'], cue, timer: [] });
+const brisk = (min, cue) => ({ type: 'crosstrain', short: `Walk ${min}`, title: `Brisk walk ${min} min + strength`, dur: `${min + 15} min`,
+  specs: ['3.6–3.8 mph', '2–3% incline'], steps: [`${min} min brisk walk — breathing harder, still able to talk`], cue, timer: [easy(min, SPD.brisk, 'Brisk walk')] });
+const rest = (cue) => ({ type: 'rest', short: 'Rest', title: 'Rest day', dur: '—', specs: ['No running', 'Mobility'], steps: ['Optional easy 15–20 min walk', '10 min mobility: calves, hips, ankles', 'Extra sleep if you can'], cue, timer: [] });
+const W = '5 min brisk walk + 5 min easy jog';
 
 const PLAN = [
-  // Week 1 — run/walk habit
+  // Week 1
   { type: 'trial', short: 'Mile test', title: 'Baseline mile test', dur: '35 min',
     specs: ['Walk breaks OK', 'Treadmill 1% or track'],
-    steps: ['5 min brisk walk + 3 min very easy jog', '2 min walk', 'Cover 1 mile as fast as you can hold — run as much as you can, walk when you must', 'Log your time below', '8 min walk cool-down'],
-    cue: 'This is just your starting number. Most of the next 5 weeks is about running more of it, not running faster.', timer: ttTimer() },
-  brisk(30, [], 'Brisk walking builds your engine without pounding your legs.'),
-  { type: 'aerobic', short: 'RW 8×1½', title: 'Run/walk: 8 × (1½ min run / 1½ min walk)', dur: '34 min',
-    specs: ['Run 4.6–4.8 mph', 'Walk 3.5 mph'], steps: ['5 min brisk walk', '8 × 1:30 easy run, 1:30 walk', '5 min walk'],
-    cue: 'The runs should feel almost too easy. If you can\'t talk, slow to 4.5.', timer: [walkWarm(), ...rw(8, 90, 90), cool()] },
-  brisk(30, [], 'Walk days are training days — keep the pace honest.'),
-  { type: 'aerobic', short: 'RW 8×2', title: 'Run/walk: 8 × (2 min run / 1½ min walk)', dur: '38 min',
-    specs: ['Run 4.8 mph'], steps: ['5 min brisk walk', '8 × 2:00 easy run, 1:30 walk', '5 min walk'],
-    cue: 'Same easy pace, a little longer each time.', timer: [walkWarm(), ...rw(8, 120, 90), cool()] },
-  { type: 'engine', short: 'Long 40', title: 'Long run/walk: 10 × (2 min / 2 min)', dur: '50 min',
-    specs: ['Run 4.6–4.8 mph', 'Longest day'], steps: ['5 min brisk walk', '10 × 2:00 easy run, 2:00 walk', '5 min walk'],
-    cue: 'Time on your feet is the goal. Slow is fine.', timer: [walkWarm(), ...rw(10, 120, 120, 4.7), cool()] },
-  rest('Recovery is when the adaptation happens.'),
+    steps: [W, '2 min walk', 'Cover 1 mile as fast as you can — run as much as you can', 'Log your time below', '8 min walk cool-down'],
+    cue: 'Your starting number. Everything is measured from here.', timer: ttTimer() },
+  brisk(30, 'Walk days protect your legs so the 4 run days can happen.'),
+  { type: 'aerobic', short: 'RW 8×2', title: 'Run/walk: 8 × (2 min run / 1 min walk)', dur: '34 min',
+    specs: ['Run 4.6–4.8 mph', 'Walk 3.5 mph'], steps: ['5 min brisk walk', '8 × 2:00 easy run, 1:00 walk', '5 min walk'],
+    cue: 'Easy means you can talk in full sentences. Speed comes on the hard days, not here.', timer: [walkWarm(), ...rw(8, 120, 60), cool()] },
+  { type: 'vo2', short: '8×45s', title: 'Speed intro: 8 × 45 s @ 6.0 mph', dur: '35 min',
+    specs: ['6.0 mph = 10:00/mi', '1:45 walk'], steps: [W, '8 × 0:45 at 6.0 mph, 1:45 walk', '5 min walk'],
+    cue: 'Quick, light steps. Arms relaxed. You should finish wanting one more.',
+    timer: [...warm(), ...reps(8, { label: 'Fast', secs: 45, mph: 6.0 }, { label: 'Walk', secs: 105, mph: SPD.walk }), cool()] },
+  brisk(30, 'Strength makes your legs tough enough for this volume.'),
+  { type: 'engine', short: 'Long 6×4', title: 'Long run/walk: 6 × (4 min / 1½ min)', dur: '43 min',
+    specs: ['Run 4.7 mph'], steps: ['5 min brisk walk', '6 × 4:00 easy run, 1:30 walk', '5 min walk'],
+    cue: '24 minutes of running. Slow is fine; stopping isn\'t needed.', timer: [walkWarm(), ...rw(6, 240, 90, 4.7), cool()] },
+  rest('Rest is training. Don\'t skip it.'),
 
-  // Week 2 — longer runs, meet goal pace
-  { type: 'vo2', short: '8×1′ GP', title: 'Goal pace: 8 × 1 min @ 5.6 mph', dur: '36 min',
-    specs: ['5.6 mph = 10:43/mi', '2 min walk'], steps: ['5 min brisk walk + 3 min easy jog', '8 × 1:00 at 5.6 mph, 2:00 walk', '5 min walk'],
-    cue: 'This is your Jan 1 mile pace. Short doses now, longer later. Stay relaxed and tall.', timer: [...warm(), ...reps(8, { label: 'Goal pace', secs: 60, mph: SPD.goal }, { label: 'Walk', secs: 120, mph: SPD.walk }), cool()] },
-  brisk(35, [], 'Brisk, not a stroll.'),
-  { type: 'aerobic', short: 'RW 6×3', title: 'Run/walk: 6 × (3 min run / 1 min walk)', dur: '34 min',
-    specs: ['Run 4.8 mph'], steps: ['5 min brisk walk', '6 × 3:00 easy run, 1:00 walk', '5 min walk'],
-    cue: 'Shorter walks now. Keep the runs easy so you can finish all six.', timer: [walkWarm(), ...rw(6, 180, 60), cool()] },
-  brisk(30, [], 'Easy day between two runs.'),
-  { type: 'aerobic', short: 'RW 5×4', title: 'Run/walk: 5 × (4 min run / 1 min walk)', dur: '35 min',
-    specs: ['Run 4.8 mph'], steps: ['5 min brisk walk', '5 × 4:00 easy run, 1:00 walk', '5 min walk'],
-    cue: 'Four minutes nonstop. Breathe in a steady rhythm.', timer: [walkWarm(), ...rw(5, 240, 60), cool()] },
-  { type: 'engine', short: 'Long 45', title: 'Long run/walk: 8 × (4 min / 1½ min)', dur: '54 min',
-    specs: ['Run 4.7 mph'], steps: ['5 min brisk walk', '8 × 4:00 easy run, 1:30 walk', '5 min walk'],
-    cue: 'Over 30 minutes of running today. That\'s the engine for your mile.', timer: [walkWarm(), ...rw(8, 240, 90, 4.7), cool()] },
+  // Week 2
+  { type: 'vo2', short: '8×1′ GP', title: 'Goal pace: 8 × 1 min @ 6.2 mph', dur: '35 min',
+    specs: ['6.2 mph = 9:41/mi', '1:30 walk'], steps: [W, '8 × 1:00 at 6.2 mph, 1:30 walk', '5 min walk'],
+    cue: 'This is your Jan 1 pace. Short doses now; by week 5 you\'ll hold it for half a mile at a time.', timer: [...warm(), ...gp(8, 60, 90), cool()] },
+  brisk(35, 'Brisk, not a stroll.'),
+  { type: 'aerobic', short: 'RW 5×5', title: 'Run/walk: 5 × (5 min run / 1 min walk)', dur: '39 min',
+    specs: ['Run 4.8 mph'], steps: ['5 min brisk walk', '5 × 5:00 easy run, 1:00 walk', '5 min walk'],
+    cue: 'Short walks, longer runs. Keep it easy so tomorrow is good.', timer: [walkWarm(), ...rw(5, 300, 60), cool()] },
+  { type: 'threshold', short: '3×5′ St', title: 'Steady: 3 × 5 min @ 5.3 mph', dur: '35 min',
+    specs: ['5.3 mph = 11:19/mi', '1:30 walk'], steps: [W, '3 × 5:00 at 5.3 mph, 1:30 walk', '5 min walk'],
+    cue: 'Steady, not all-out. Short sentences only.', timer: [...warm(), ...rw(3, 300, 90, SPD.steady, 'Steady'), cool()] },
+  brisk(35, 'Easy day before the long one.'),
+  { type: 'engine', short: 'Long 3×10', title: 'Long: 3 × (10 min run / 1½ min walk)', dur: '44 min',
+    specs: ['Run 4.7 mph'], steps: ['5 min brisk walk', '3 × 10:00 easy run, 1:30 walk', '5 min walk'],
+    cue: 'Ten minutes nonstop, three times. Your mile will be shorter than one of these.', timer: [walkWarm(), ...rw(3, 600, 90, 4.7), cool()] },
   rest('Halfway to the checkpoint.'),
 
-  // Week 3 — checkpoint
+  // Week 3
   { type: 'trial', short: 'Mile test', title: 'Checkpoint mile test', dur: '35 min',
-    specs: ['Try to run it all', 'Compare to Day 1'],
-    steps: ['5 min brisk walk + 3 min easy jog', '2 min walk', 'Mile: start at 5.2–5.4 mph, settle, only walk if you must', 'Log your time below', '8 min walk cool-down'],
-    cue: 'Running more of it will drop your time a lot. Even pacing beats a fast start.', timer: ttTimer() },
-  brisk(35, [], 'Easy after the test.'),
-  { type: 'vo2', short: '6×2′ GP', title: 'Goal pace: 6 × 2 min @ 5.6 mph', dur: '36 min',
-    specs: ['5.6 mph', '1½ min walk'], steps: ['5 min brisk walk + 3 min easy jog', '6 × 2:00 at 5.6 mph, 1:30 walk', '5 min walk'],
-    cue: 'Two minutes is about a fifth of your race. Smooth and controlled.', timer: [...warm(), ...reps(6, { label: 'Goal pace', secs: 120, mph: SPD.goal }, { label: 'Walk', secs: 90, mph: SPD.walk }), cool()] },
-  brisk(35, [], 'Keep the legs moving.'),
-  { type: 'threshold', short: '3×6′', title: 'Steady run: 3 × 6 min @ 5.0 mph', dur: '36 min',
-    specs: ['5.0 mph = 12:00/mi', '1½ min walk'], steps: ['5 min brisk walk', '3 × 6:00 steady run at 5.0 mph, 1:30 walk', '5 min walk'],
-    cue: 'Steady, not hard: you could say a short sentence.', timer: [walkWarm(), ...rw(3, 360, 90, SPD.steady, 'Steady'), cool()] },
-  { type: 'engine', short: 'Long 4×8', title: 'Long run/walk: 4 × (8 min / 1½ min)', dur: '48 min',
-    specs: ['Run 4.7 mph'], steps: ['5 min brisk walk', '4 × 8:00 easy run, 1:30 walk', '5 min walk'],
-    cue: 'Eight minutes nonstop is most of the way to a full running mile.', timer: [walkWarm(), ...rw(4, 480, 90, 4.7), cool()] },
-  rest('Big week ahead.'),
+    specs: ['Run it all', 'Compare to Day 1'],
+    steps: [W, '2 min walk', 'Mile: start at 5.6–5.8 mph, hold it, speed up for the last ¼ if you can', 'Log your time below', '8 min walk cool-down'],
+    cue: 'Even pace beats a fast start. The app resets your goal-pace speed from this result.', timer: ttTimer() },
+  brisk(35, 'Easy after the test.'),
+  { type: 'aerobic', short: '20′ run', title: 'Easy 20 min nonstop run', dur: '30 min',
+    specs: ['4.6–4.8 mph'], steps: ['5 min brisk walk', '20 min easy run — slow down rather than stop', '5 min walk'],
+    cue: 'Your first 20 nonstop. If you must, walk 1 minute and keep going.', timer: [walkWarm(), easy(20, 4.7), cool()] },
+  { type: 'vo2', short: '6×2′ GP', title: 'Goal pace: 6 × 2 min @ 6.2 mph', dur: '38 min',
+    specs: ['6.2 mph', '1:30 walk'], steps: [W, '6 × 2:00 at 6.2 mph, 1:30 walk', '5 min walk'],
+    cue: 'Twelve minutes at goal pace — more than your whole test.', timer: [...warm(), ...gp(6, 120, 90), cool()] },
+  brisk(35, 'Keep the legs moving.'),
+  { type: 'engine', short: 'Long 2×15', title: 'Long: 2 × (15 min run / 2 min walk)', dur: '42 min',
+    specs: ['Run 4.7 mph'], steps: ['5 min brisk walk', '2 × 15:00 easy run, 2:00 walk', '5 min walk'],
+    cue: 'Thirty minutes of running. This is what makes the last lap possible.', timer: [walkWarm(), ...rw(2, 900, 120, 4.7), cool()] },
+  rest('Peak week is next. Sleep.'),
 
-  // Week 4 — sharpen
-  { type: 'vo2', short: '5×3′ GP', title: 'Goal pace: 5 × 3 min @ 5.6 mph', dur: '38 min',
-    specs: ['5.6 mph', '1½ min walk'], steps: ['5 min brisk walk + 3 min easy jog', '5 × 3:00 at 5.6 mph, 1:30 walk', '5 min walk'],
-    cue: 'Fifteen minutes at goal pace in total — more than your whole race.', timer: [...warm(), ...reps(5, { label: 'Goal pace', secs: 180, mph: SPD.goal }, { label: 'Walk', secs: 90, mph: SPD.walk }), cool()] },
-  brisk(35, [], 'Easy day.'),
-  { type: 'threshold', short: '2×10′', title: 'Steady run: 2 × 10 min @ 5.0 mph', dur: '32 min',
-    specs: ['5.0 mph', '2 min walk'], steps: ['5 min brisk walk', '2 × 10:00 steady at 5.0 mph, 2:00 walk', '5 min walk'],
-    cue: 'Ten minutes nonstop — you\'re a runner now.', timer: [walkWarm(), ...rw(2, 600, 120, SPD.steady, 'Steady'), cool()] },
-  brisk(30, [], 'Last strength session at full volume.'),
-  { type: 'vo2', short: '2×½ GP', title: 'Goal pace: 2 × ½ mile + pickups', dur: '38 min',
-    specs: ['5.6 mph (5:21)', '3 min walk'], steps: ['5 min brisk walk + 3 min easy jog', '2 × ½ mile at 5.6 mph, 3:00 walk', '3 × 30 s pickups at 6.0 mph, 1:30 walk', '5 min walk'],
-    cue: 'Two halves of your race at race pace. Memorise how this feels.',
-    timer: [...warm(), ...reps(2, { label: '½ mile', secs: halfMile, mph: SPD.goal }, { label: 'Walk', secs: 180, mph: SPD.walk }), seg('Walk', 90, 'rest', SPD.walk), ...pickups(3), cool()] },
-  { type: 'engine', short: '25′ run', title: 'Long: 25 min nonstop easy run', dur: '35 min',
-    specs: ['4.6–4.8 mph', 'No walking if you can'], steps: ['5 min brisk walk', '25 min easy run — slow down rather than stop', '5 min walk'],
-    cue: 'Your first long nonstop run. If you must walk, walk 1 minute and carry on.', timer: [walkWarm(), easy(25, 4.7, 'Easy run'), cool()] },
-  rest('Merry Christmas — fully rest today.'),
+  // Week 4
+  { type: 'vo2', short: '5×3′ GP', title: 'Goal pace: 5 × 3 min @ 6.2 mph', dur: '42 min',
+    specs: ['6.2 mph', '2 min walk'], steps: [W, '5 × 3:00 at 6.2 mph, 2:00 walk', '5 min walk'],
+    cue: 'Each rep is about a third of your test. Stay tall, quick feet.', timer: [...warm(), ...gp(5, 180, 120), cool()] },
+  brisk(35, 'Last full strength session.'),
+  { type: 'aerobic', short: '25′ run', title: 'Easy 25 min nonstop run', dur: '35 min',
+    specs: ['4.7 mph'], steps: ['5 min brisk walk', '25 min easy run', '5 min walk'], cue: 'Easy. Tomorrow is hard.', timer: [walkWarm(), easy(25, 4.7), cool()] },
+  { type: 'threshold', short: '2×10′+P', title: 'Steady 2 × 10 min + pickups', dur: '43 min',
+    specs: ['5.3 mph', '4 × 30 s @ 6.6'], steps: [W, '2 × 10:00 at 5.3 mph, 2:00 walk', '4 × 30 s at 6.6 mph, 1:30 walk', '5 min walk'],
+    cue: 'Pickups are faster than goal pace so 6.2 feels roomier on Jan 1.',
+    timer: [...warm(), ...rw(2, 600, 120, SPD.steady, 'Steady'), seg('Walk', 90, 'rest', SPD.walk), ...pickups(4), cool()] },
+  brisk(30, 'Easy before Christmas Eve.'),
+  { type: 'engine', short: '30′ run', title: 'Long: 30 min nonstop easy run', dur: '40 min',
+    specs: ['4.6–4.8 mph'], steps: ['5 min brisk walk', '30 min easy run — slow down rather than stop', '5 min walk'],
+    cue: 'Longest run of the plan. Finish this and the mile is short.', timer: [walkWarm(), easy(30, 4.7), cool()] },
+  rest('Christmas — full rest.'),
 
   // Week 5 — taper
-  { type: 'vo2', short: '3×½ GP', title: 'Goal pace: 3 × ½ mile', dur: '38 min',
-    specs: ['5.6 mph (5:21)', '3 min walk'], steps: ['5 min brisk walk + 3 min easy jog', '3 × ½ mile at 5.6 mph, 3:00 walk', '5 min walk'],
-    cue: 'Last hard session. Should feel smooth — you\'ve done this already.', timer: [...warm(), ...reps(3, { label: '½ mile', secs: halfMile, mph: SPD.goal }, { label: 'Walk', secs: 180, mph: SPD.walk }), cool()] },
-  brisk(25, [], 'Light strength only.'),
-  { type: 'aerobic', short: '20′ run', title: 'Easy 20 min run', dur: '30 min',
-    specs: ['4.7 mph'], steps: ['5 min walk', '20 min easy run', '5 min walk'], cue: 'Easy and relaxed.', timer: [walkWarm(), easy(20, 4.7, 'Easy run'), cool()] },
+  { type: 'vo2', short: '3×½ GP', title: 'Goal pace: 3 × ½ mile @ 6.2 mph', dur: '40 min',
+    specs: ['6.2 mph (4:50)', '3 min walk'], steps: [W, '3 × ½ mile at 6.2 mph, 3:00 walk', '5 min walk'],
+    cue: 'Last hard session. Two of these back to back is your test.', timer: [...warm(), ...gp(3, halfMile, 180, '½ mile'), cool()] },
+  brisk(25, 'Light strength only.'),
+  { type: 'aerobic', short: '20′+P', title: 'Easy 20 min + 3 pickups', dur: '33 min',
+    specs: ['4.7 mph', '3 × 30 s @ 6.6'], steps: ['5 min walk', '20 min easy run', '3 × 30 s at 6.6 mph, 1:30 walk', '5 min walk'],
+    cue: 'Easy and relaxed, then three quick ones.', timer: [walkWarm(), easy(20, 4.7), seg('Walk', 90, 'rest', SPD.walk), ...pickups(3), cool()] },
   { type: 'crosstrain', short: 'Walk 20', title: 'Easy walk 20 min', dur: '20 min', specs: ['Easy'], steps: ['20 min easy walk', 'Mobility'], cue: 'Just moving the legs.', timer: [easy(20, SPD.walk, 'Easy walk')] },
-  { type: 'vo2', short: 'Prep run', title: 'Race rehearsal: ½ mile + pickups', dur: '28 min',
-    specs: ['5.6 mph', 'Short & sharp'], steps: ['5 min brisk walk + 3 min easy jog', '½ mile at 5.6 mph', '3 min walk', '3 × 30 s at 6.0 mph, 1:30 walk', '5 min walk'],
+  { type: 'vo2', short: 'Prep run', title: 'Test rehearsal: ½ mile + pickups', dur: '30 min',
+    specs: ['6.2 mph', 'Short & sharp'], steps: [W, '½ mile at 6.2 mph', '3 min walk', '3 × 30 s at 6.6 mph, 1:30 walk', '5 min walk'],
     cue: 'Feel fast, do little.', timer: [...warm(), seg('½ mile', halfMile, 'work', SPD.goal), seg('Walk', 180, 'rest', SPD.walk), ...pickups(3), cool()] },
   { type: 'rest', short: 'Shake', title: 'Rest or easy shakeout', dur: '15 min', specs: ['Optional', 'Early night'], steps: ['Rest, or 10 min walk + 3 × 30 s easy jog', 'Lay out kit, plan your warm-up, early night'],
-    cue: 'Nothing new tomorrow — same shoes, same breakfast. Skip the late New Year\'s Eve if you can.', timer: [easy(10, SPD.walk, 'Easy walk'), ...reps(3, { label: 'Easy jog', secs: 30, mph: 4.6 }, { label: 'Walk', secs: 60, mph: SPD.walk })] },
-  { type: 'raceday', short: 'RACE', title: 'RACE DAY: run the whole mile', dur: '30 min',
-    specs: ['Goal 10:45 · 5.6 mph', 'Stretch 10:00'], steps: ['5 min brisk walk + 5 min easy jog', '2 × 20 s at 5.8 mph, then 2 min walk', 'Mile: first ¼ at 5.4 · middle ½ at 5.6 · last ¼ up to 6.0 if you have it', 'Log your time below', 'Walk 10 min, then celebrate'],
-    cue: 'You\'ve already run longer than this without stopping. Start easier than you want; finish strong.', timer: ttTimer() },
+    cue: 'Nothing new tomorrow — same shoes, same breakfast. Skip the late New Year\'s Eve.', timer: [easy(10, SPD.walk, 'Easy walk'), ...reps(3, { label: 'Easy jog', secs: 30, mph: 4.6 }, { label: 'Walk', secs: 60, mph: SPD.walk })] },
+  { type: 'raceday', short: 'TEST', title: 'TEST DAY: run your fastest mile', dur: '30 min',
+    specs: ['Goal 9:45 · 6.2 mph', 'Stretch 9:15'], steps: [W, '2 × 20 s at 6.4 mph, then 2 min walk', 'Mile: first ¼ at 6.0 · middle ½ at 6.2 · last ¼ up to 6.6+', 'Log your time below', 'Walk 10 min'],
+    cue: 'Start controlled, finish with everything. You\'ve done every piece of this already.', timer: ttTimer() },
 ];
 
 const STRENGTH = {
@@ -780,7 +784,7 @@ const STRENGTH = {
   B: { name: 'Strength B · hips & core', items: ['30 s plank + 20 s side plank each side', '10 dead bugs each side', '12 single-leg glute bridges each leg', '10 lateral lunges each side', '2 × 20 m marching high-knees'], rounds: 3 },
   L: { name: 'Strength · taper (light)', items: ['8 split squats each leg', '12 calf raises each leg', '30 s plank'], rounds: 2 },
 };
-const STRENGTH_DAYS = { 2: 'A', 4: 'B', 9: 'A', 11: 'B', 16: 'A', 18: 'B', 23: 'A', 25: 'B', 30: 'L' };
+const STRENGTH_DAYS = { 2: 'A', 5: 'B', 9: 'A', 12: 'B', 16: 'A', 19: 'B', 23: 'A', 26: 'B', 30: 'L' };
 Object.entries(STRENGTH_DAYS).forEach(([n, k]) => {
   const d = PLAN[n - 1], st = STRENGTH[k];
   d.steps = d.steps.filter(x => !/strength/i.test(x)).concat(`${st.name}, ${st.rounds} rounds (≈15 min): ${st.items.join(' · ')}`);
@@ -989,7 +993,7 @@ function renderPresets() {
   if (!T.running && T.loadedFor !== `${sel}:${T.key}:${paceAdj(sel).off}`) loadTimer();
 }
 // If your latest mile trial is slower than ~8:27, hard work speeds drop to match (max 1 mph) until the next trial.
-// Goal-pace speeds move with your latest mile test vs where the plan expects you (14:00 on Day 1 → 10:45 on Day 35)
+// Goal-pace speeds move with your latest mile test vs where the plan expects you (14:00 on Day 1 → 9:45 on Day 35)
 const expectedTT = n => 840 - (840 - GOAL.s) * (n - 1) / 34;
 function paceAdj(n) {
   let t = null, from = null;
@@ -998,7 +1002,7 @@ function paceAdj(n) {
   const off = Math.max(-0.4, Math.min(0.8, Math.round((3600 / t - 3600 / expectedTT(from)) * 10) / 10));
   return { off, from, t };
 }
-const adjSegs = (segs, off) => off ? segs.map(s => s.kind === 'work' && s.mph >= 5.3 && !/MILE/.test(s.label) ? { ...s, mph: +(s.mph + off).toFixed(1) } : s) : segs;
+const adjSegs = (segs, off) => off ? segs.map(s => s.kind === 'work' && s.mph >= 5.8 && !/MILE/.test(s.label) ? { ...s, mph: +(s.mph + off).toFixed(1) } : s) : segs;
 function loadTimer() {
   stopTimer();
   const adj = paceAdj(sel);
@@ -1148,7 +1152,7 @@ function verdict(t, n) {
     : t <= 750 ? { cls: 'show-info', text: `${mmss(t)} — on track for ${GOAL.label}.${gain} Keep stretching the nonstop runs.` }
     : { cls: 'show-yellow', text: `${mmss(t)} — behind schedule.${gain} The fix is more running, not faster running: do every run/walk day and slow down rather than stop.` };
   if (t <= g) return { cls: 'show-info', text: `${mmss(t)} — already at the Jan 1 goal. Goal-pace speeds will go up; aim for ${mmss(GOAL.stretch)}.` };
-  if (t <= 900) return { cls: 'show-info', text: `${mmss(t)} baseline. Most of the drop to ${GOAL.label} comes from running the whole mile instead of walking part of it — very doable in 5 weeks.` };
+  if (t <= 900) return { cls: 'show-info', text: `${mmss(t)} baseline. Most of the drop to ${GOAL.label} comes from running the whole mile instead of walking part of it; the rest comes from the 6.2 mph sessions. Aggressive — every session counts.` };
   return { cls: 'show-yellow', text: `${mmss(t)} baseline. ${GOAL.label} by Jan 1 is a stretch; the run/walk days matter most. Speeds adjust after the Day 15 test.` };
 }
 function renderStats() {
