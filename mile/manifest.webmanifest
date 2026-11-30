@@ -1,7 +1,7 @@
 {
-  "name": "Sub-8 Mile Command",
-  "short_name": "Sub-8",
-  "description": "35-day training sprint to run a mile under 8:00, with a treadmill interval timer and cadence metronome.",
+  "name": "PFA Command",
+  "short_name": "PFA",
+  "description": "35-day training plan for the PFA: ruck, pull-ups, push-ups, sit-ups and the mile, with a treadmill timer and calorie tracker.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
